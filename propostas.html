@@ -463,6 +463,19 @@ body[data-tipo="ocupacional"][data-modelo="simples"] .so-completa { display: non
 body[data-tipo="ocupacional"][data-modelo="simples"] .so-simples { display: flex !important; }
 @media (max-width: 420px) { .modelo-ops { grid-template-columns: minmax(0, 1fr); } }
 
+/* coordenação médica */
+.coord { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 9px 11px; margin-bottom: 12px; background: var(--surface-2); }
+.coord:has(#co-on:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.coord-on span { display: flex; flex-direction: column; gap: 1px; }
+.coord-on b { font-size: 13.5px; }
+.coord-on small { font-size: 12px; color: var(--muted); font-weight: 400; }
+#co-cfg { margin-top: 10px; }
+#co-cfg input[type="text"] { background: var(--surface); }
+.co-tab-l { justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.co-tab-l .hint { margin: 0; }
+.tot-coord { color: var(--brand); border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
+.tot-coord span:last-child { white-space: nowrap; font-weight: 600; }
+
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -671,6 +684,19 @@ body[data-tipo="ocupacional"][data-modelo="simples"] .so-simples { display: flex
           <div class="modelo-ops">
             <button type="button" data-modelo="completa" aria-pressed="true"><b>Completa</b><small>Capa, apresentação, seções técnicas e aceite</small></button>
             <button type="button" data-modelo="simples" aria-pressed="false"><b>Simples</b><small>Uma página, como o orçamento particular</small></button>
+          </div>
+        </div>
+        <div class="coord so-exames">
+          <label class="chk coord-on"><input type="checkbox" id="co-on"><span><b>Incluir coordenação médica ocupacional</b><small>Valor mensal com o escopo da coordenação, apresentado à parte dos exames</small></span></label>
+          <div id="co-cfg" hidden>
+            <div class="grid2">
+              <label class="f"><span>Valor mensal (Por)</span><input type="text" id="co-valor" class="num" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+              <label class="f"><span>Valor De, riscado (opcional)</span><input type="text" id="co-de" class="num" inputmode="decimal" placeholder="Em branco: não mostra" autocomplete="off"></label>
+            </div>
+            <div class="row co-tab-l"><span class="hint" id="co-tab"></span><button type="button" class="btn sm ghost" id="bt-co-tab">Usar valores da tabela</button></div>
+            <p class="hint" style="margin:8px 0 6px">A coordenação inclui:</p>
+            <div class="chks" id="co-itens"></div>
+            <label class="f mt"><span>Observação sobre a coordenação (opcional)</span><input type="text" id="co-obs" placeholder="Ex.: visita mensal do médico às quintas-feiras"></label>
           </div>
         </div>
         <div class="so-exames so-completa">
@@ -1377,6 +1403,35 @@ const PDFDoc = (() => {
     return { linhas, soma, final, temFinal, desconto, vista, pctVista, parc, parcela, algumaQtd };
   }
 
+  /* ---------- coordenação médica ocupacional (valor mensal, separado dos exames) ---------- */
+  const COORD_ITENS = [
+    ['coordenacao', 'Coordenação do serviço de saúde ocupacional', 'Elaboração do PCMSO (NR-07) e do PGR (NR-01), com o médico do trabalho como responsável técnico e integração com os demais programas de segurança.', 'PCMSO e PGR com médico do trabalho responsável técnico'],
+    ['absenteismo', 'Controle e redução do absenteísmo', 'Avaliação médica de colaboradores com atestados recorrentes, afastamentos acima de 3 dias ou atestados com CID F (mesmo inferiores a 1 dia), e ações preventivas para reduzir custos com ausências e afastamentos. A gestão dos atestados é de responsabilidade da empresa.', 'controle do absenteísmo'],
+    ['grupo', 'Avaliação do grupo de controle', 'Atendimento mensal e acompanhamento clínico dos colaboradores do grupo de controle, com foco na manutenção da capacidade laboral e na prevenção de agravamentos. O levantamento do grupo é de responsabilidade da empresa.', 'atendimento mensal do grupo de controle'],
+    ['campanhas', 'Campanhas de saúde ocupacional', 'Uma palestra mensal conforme o calendário anual (Abril Verde, Setembro Amarelo, Outubro Rosa, Novembro Azul, Dezembro Vermelho, entre outros), com orientações e ações educativas.', 'uma palestra de saúde por mês'],
+    ['documentos', 'Elaboração e gestão de documentos', 'Elaboração e atualização do PCMSO e do Relatório Analítico (até 2 PCMSO por mês), elaboração do PGR (até 2 por mês) e dos programas PCA, PPR e Gerenciamento de Fadiga.', 'relatório analítico, PCA, PPR e programa de fadiga'],
+    ['ocorrencias', 'Atendimento médico e gestão de ocorrências', 'Atuação direta em acidentes de trabalho e doenças ocupacionais, com avaliação clínica, acompanhamento médico e emissão de CAT quando aplicável.', 'atendimento a acidentes e doenças ocupacionais, com CAT'],
+    ['esocial', 'Gestão do eSocial', 'Envio dos eventos S-2210, S-2220 e S-2240 nos prazos legais, mediante procuração no e-CAC. O envio do S-2240 depende do LTCAT da empresa.', 'eventos S-2210, S-2220 e S-2240 no eSocial']
+  ];
+  const COORD_PADRAO = { coordenacao: true, absenteismo: true, grupo: true, campanhas: true, documentos: true, ocorrencias: true, esocial: false };
+  const coordAtiva = st => st.tipo === 'ocupacional' && !!(st.ocup && st.ocup.coord && st.ocup.coord.incluir);
+  const coordItens = st => { const it = { ...COORD_PADRAO, ...((st.ocup.coord || {}).itens || {}) }; return COORD_ITENS.filter(([id]) => it[id]); };
+  const coordValor = st => r2(st.ocup.coord.valor);
+  const coordDe = st => { const d = r2(st.ocup.coord.valorDe); return d > coordValor(st) ? d : 0; };
+  function listaTexto(arr) { if (arr.length < 2) return arr.join(''); return arr.slice(0, -1).join('; ') + ' e ' + arr[arr.length - 1]; }
+  // caixa do investimento mensal (De riscado, Por em destaque)
+  function caixaCoord(st, largura, pad = 7) {
+    const de = coordDe(st);
+    const valor = { stack: [
+      ...(de ? [{ text: [{ text: 'De ', color: C.branco, fontSize: 8.5 }, { text: brl(de), color: C.branco, fontSize: 8.5, decoration: 'lineThrough' }], alignment: 'right' }] : []),
+      { text: [{ text: de ? 'Por ' : '', color: C.branco, fontSize: 9 }, { text: brl(coordValor(st)), bold: true, color: C.branco, fontSize: 13 }, { text: ' /mês', color: C.branco, fontSize: 9 }], alignment: 'right' }
+    ] };
+    return { table: { widths: ['*', largura], body: [[
+      { stack: [{ text: 'COORDENAÇÃO MÉDICA OCUPACIONAL', bold: true, color: C.branco, fontSize: 9.5 }, { text: 'Valor mensal, faturado à parte dos exames', color: C.branco, fontSize: 8 }] },
+      valor
+    ]] }, layout: { fillColor: () => C.verde, hLineWidth: () => 0, vLineWidth: () => 0, paddingTop: () => pad, paddingBottom: () => pad, paddingLeft: () => 9, paddingRight: () => 9 }, margin: [0, 2, 0, 10], unbreakable: true };
+  }
+
   /* ---------- blocos reutilizáveis ---------- */
   const semLinhas = { hLineWidth: () => 0, vLineWidth: () => 0 };
   function barra(txt, fill, size, pad, margin) {
@@ -1726,6 +1781,17 @@ const PDFDoc = (() => {
       if (st.observacoes && st.observacoes.trim()) content.push(par([{ text: 'Observações: ', bold: true, color: C.verde }, { text: st.observacoes.trim() }]));
     }
 
+    /* coordenação médica */
+    if (coordAtiva(st)) {
+      const itens = coordItens(st);
+      content.push(secao(`${num()} Coordenação médica ocupacional`));
+      content.push(par('Proposta de coordenação médica ocupacional, para atuar de forma preventiva, estratégica e contínua, com segurança jurídica, controle da saúde dos colaboradores e suporte técnico especializado à empresa. A OPUS atua como extensão da empresa, reduzindo riscos, organizando fluxos e assegurando a conformidade com as exigências legais e com as diretrizes de grandes contratantes, como a VALE.'));
+      if (itens.length) content.push(passos(itens.map(([, t, d], i) => [String(i + 1).padStart(2, '0'), t, d])));
+      content.push(caixaCoord(st, 190));
+      const ob = (st.ocup.coord.obs || '').trim();
+      if (ob) content.push(par([{ text: 'Observação: ', bold: true, color: C.verde }, { text: ob }]));
+    }
+
     /* 9. fluxo de atendimento */
     if (!soDocs) {
     content.push(secao(`${num()} Fluxo de atendimento`));
@@ -1763,7 +1829,8 @@ const PDFDoc = (() => {
       ];
       if (soDocs) { if (o.prazoDocs) cond.push(['Prazo de entrega', o.prazoDocs.charAt(0).toUpperCase() + o.prazoDocs.slice(1)]); }
       else cond.push(['Prazo do contrato', 'A definir em contrato específico entre as partes'], ['Reajuste', 'Anual, com base no IPCA ou índice acordado entre as partes']);
-      if (!soDocs && S.pcmso) cond.push(['Transporte do médico', 'De responsabilidade da CONTRATANTE, conforme escopo desta proposta']);
+      if (coordAtiva(st)) cond.push(['Coordenação médica', `${brl(coordValor(st))} por mês, com faturamento mensal por boleto bancário e/ou Nota Fiscal`]);
+      if (!soDocs && (S.pcmso || coordAtiva(st))) cond.push(['Transporte do médico', 'De responsabilidade da CONTRATANTE, conforme escopo desta proposta']);
       cond.push(['Conformidade legal', 'Todos os serviços prestados em conformidade com as NRs vigentes']);
       content.push(tabela(['Item', 'Descrição'], cond.map(([a, b]) => [k(a), b]), [140, '*']));
 
@@ -1809,7 +1876,8 @@ const PDFDoc = (() => {
     if (st.tipo === 'documentos') return 'Esta proposta apresenta as condições para a elaboração dos documentos de Saúde e Segurança do Trabalho relacionados a seguir, em conformidade com as Normas Regulamentadoras e a legislação vigente.';
     const partes = ['a realização de exames médicos ocupacionais'];
     if ((st.itens || []).some(i => i.g === 'doc' && i.catId !== 'doc-pcmso' && i.catId !== 'doc-esocial')) partes.push('a elaboração de documentos de Saúde e Segurança do Trabalho');
-    if (S.pcmso) partes.push('a elaboração e a coordenação do PCMSO');
+    if (coordAtiva(st)) partes.push('a coordenação médica ocupacional');
+    else if (S.pcmso) partes.push('a elaboração e a coordenação do PCMSO');
     if (S.esocial) partes.push('a gestão dos eventos de SST no eSocial');
     const ult = partes.pop();
     const lista = partes.length ? partes.join(', ') + ' e ' + ult : ult;
@@ -2029,7 +2097,7 @@ const PDFDoc = (() => {
       if (prazoCol) r.push(v(l.prazo || '', { alignment: 'center', fontSize: 8.3 }));
       return r;
     });
-    if (!rows.length && !docs.length) rows.push([{ text: 'Nenhum exame incluído.', italics: true, color: C.suave, colSpan: head.length }, ...Array(head.length - 1).fill({})]);
+    if (!rows.length && !docs.length && !coordAtiva(st)) rows.push([{ text: 'Nenhum exame incluído.', italics: true, color: C.suave, colSpan: head.length }, ...Array(head.length - 1).fill({})]);
     if (rows.length) content.push(tabela(head, rows, widths, aligns));
 
     if (docs.length) {
@@ -2050,8 +2118,20 @@ const PDFDoc = (() => {
       content.push({ columns: [{ width: '*', text: '' }, { width: 250, table: { widths: ['*', 105], body: tot }, layout: { fillColor: (i) => i === tot.length - 1 ? C.verde : C.claro, hLineColor: () => C.borda, vLineColor: () => C.borda, hLineWidth: () => 0.6, vLineWidth: () => 0.6, paddingTop: () => 5, paddingBottom: () => 5, paddingLeft: () => 7, paddingRight: () => 7 } }], margin: [0, 0, 0, 16], unbreakable: true });
     }
 
+    if (coordAtiva(st)) {
+      const itens = coordItens(st);
+      const ob = (o.coord.obs || '').trim();
+      const inclui = itens.length ? 'Inclui ' + listaTexto(itens.map(x => x[3])) + '.' : '';
+      content.push({ stack: [
+        caixaCoord(st, 170, 5),
+        ...(inclui ? [{ text: inclui, fontSize: 8.5, color: C.texto, lineHeight: 1.2, margin: [0, -4, 0, ob ? 3 : 0] }] : []),
+        ...(ob ? [{ text: [{ text: 'Observação: ', bold: true, color: C.verde }, { text: ob }], fontSize: 8.5 }] : [])
+      ], unbreakable: true, margin: [0, 0, 0, 12] });
+    }
+
     const cond = [['Forma de pagamento', o.pagamento || 'O pagamento será realizado em 30 (trinta) dias corridos após a emissão da Nota Fiscal, via PIX ou transferência bancária.']];
     if (docs.length && o.prazoDocs) cond.push(['Entrega dos documentos', o.prazoDocs.charAt(0).toUpperCase() + o.prazoDocs.slice(1)]);
+    if (coordAtiva(st)) cond.push(['Coordenação médica', 'Faturamento mensal (boleto ou NF), reajuste anual pelo IPCA e transporte do médico pela contratante.']);
     content.push({ stack: [
       { text: 'CONDIÇÕES', bold: true, color: C.verde, fontSize: 10, characterSpacing: 0.6, margin: [0, 0, 0, 6] },
       { table: { widths: [120, '*'], body: cond.map(([a, b]) => [k(a), v(b)]) }, layout: zebra({ head: false }) }
@@ -2067,7 +2147,7 @@ const PDFDoc = (() => {
       content.push({ stack: [
         { text: 'ATENDIMENTO', bold: true, color: C.verde, fontSize: 10, characterSpacing: 0.6, margin: [0, 0, 0, 5] },
         { ul: ori.map(t => ({ text: t, fontSize: 8.8, margin: [0, 0, 0, 2.5] })), markerColor: C.barra }
-      ], margin: [0, 0, 0, 12], unbreakable: true });
+      ], margin: [0, 0, 0, 12] });
     } else if (st.observacoes && st.observacoes.trim()) {
       content.push(par([{ text: 'Observações: ', bold: true, color: C.verde }, { text: st.observacoes.trim() }]));
     }
@@ -2076,10 +2156,14 @@ const PDFDoc = (() => {
       { text: [{ text: rot + '   ', bold: true, color: C.verde, fontSize: 8.5 }, { text: tel, bold: true, fontSize: 11.5 }] },
       { text: email, fontSize: 8.3, color: C.suave, margin: [0, 1, 0, 0] }
     ] });
-    content.push({ table: { widths: ['*', '*'], body: [[
+    const caixaContato = { table: { widths: ['*', '*'], body: [[
       contato('Agendamento de exames', '(94) 3346-1988', 'atendimento.clinicaopussaude@gmail.com'),
       contato('Comercial', OPUS.comercial, 'comercial@clinicaopussaude.com.br')
-    ]] }, layout: { fillColor: () => C.cinza, hLineWidth: () => 0.7, vLineWidth: () => 0, hLineColor: () => C.borda, paddingTop: () => 5, paddingBottom: () => 5, paddingLeft: () => 8 }, unbreakable: true });
+    ]] }, layout: { fillColor: () => C.cinza, hLineWidth: () => 0.7, vLineWidth: () => 0, hLineColor: () => C.borda, paddingTop: () => 5, paddingBottom: () => 5, paddingLeft: () => 8 } };
+    // o último bloco e os contatos ficam juntos: se não couberem, descem juntos
+    const ant = content[content.length - 1];
+    if (ant && ant.stack) { content.pop(); content.push({ stack: [{ ...ant, unbreakable: undefined }, caixaContato], unbreakable: true }); }
+    else content.push({ ...caixaContato, unbreakable: true });
 
     return {
       pageSize: 'A4', pageOrientation: 'portrait', pageMargins: [50, 92, 50, 100],
@@ -2131,6 +2215,13 @@ const PDFDoc = (() => {
     L.push('');
     for (const l of c.linhas) L.push(`• ${l.qtd > 1 ? l.qtd + 'x ' : ''}${l.nome}: ${brl(l.preco)}${l.qtd > 1 ? ' (subtotal ' + brl(l.sub) + ')' : ''}${l.prazo && l.g !== 'doc' ? ' | liberação em ' + l.prazo : ''}`);
     if (st.tipo === 'documentos' && st.ocup.prazoDocs) { L.push(''); L.push('Prazo de entrega: ' + st.ocup.prazoDocs); }
+    if (coordAtiva(st)) {
+      const de = coordDe(st);
+      L.push('');
+      L.push(`Coordenação médica ocupacional: ${brl(coordValor(st))} por mês${de ? ' (de ' + brl(de) + ')' : ''}, faturada à parte dos exames.`);
+      const itens = coordItens(st);
+      if (itens.length) L.push('Inclui ' + listaTexto(itens.map(x => x[3])) + '.');
+    }
     if (c.temFinal || c.algumaQtd || st.tipo === 'documentos') {
       L.push('');
       if (c.desconto > 0) L.push(`Valor dos itens: ${brl(c.soma)} | Desconto: ${brl(c.desconto)}`);
@@ -2167,7 +2258,7 @@ const PDFDoc = (() => {
     return ocupacional(st, ctx);
   }
 
-  return { montar, calc, brl, dataLonga, dataDe, textoParticular, textoOcupacional, imagensNecessarias, apresentacaoPadrao, OPUS };
+  return { montar, calc, brl, dataLonga, dataDe, textoParticular, textoOcupacional, imagensNecessarias, apresentacaoPadrao, OPUS, COORD_ITENS, COORD_PADRAO };
 })();
 if (typeof module !== 'undefined') module.exports = PDFDoc;
 
@@ -2186,7 +2277,7 @@ const WordDoc = (() => {
   const TW = pt => Math.round(pt * 20);        // pontos -> twips
   const HP = pt => Math.max(2, Math.round(pt * 2)); // pontos -> meios-pontos
   const COR = c => (c && c !== 'black') ? String(c).replace('#', '').toUpperCase() : (c === 'black' ? '000000' : undefined);
-  const HERDA = ['fontSize', 'bold', 'italics', 'color', 'characterSpacing', 'alignment', 'lineHeight'];
+  const HERDA = ['fontSize', 'bold', 'italics', 'color', 'characterSpacing', 'alignment', 'lineHeight', 'decoration'];
 
   /* ---------- carregamento da biblioteca ---------- */
   let carregando = null;
@@ -2224,7 +2315,7 @@ const WordDoc = (() => {
     if (typeof t === 'object') return corridas(t.text, herda(st, t), out);
     const partes = String(t).split('\n');
     partes.forEach((p, i) => {
-      const base = { b: !!st.bold, i: !!st.italics, c: st.color, sz: st.fontSize, cs: st.characterSpacing, br: i > 0 };
+      const base = { b: !!st.bold, i: !!st.italics, c: st.color, sz: st.fontSize, cs: st.characterSpacing, br: i > 0, risc: st.decoration === 'lineThrough' };
       if (p.includes(PG)) {
         const [a, d] = p.split(PG);
         if (a) out.push({ ...base, t: a });
@@ -2463,7 +2554,7 @@ const WordDoc = (() => {
       const im = cx.imgs[r.img];
       return new D.ImageRun({ type: im.tipo, data: im.bytes, transformation: { width: Math.round(r.w * 96 / 72), height: Math.round(r.h * 96 / 72) } });
     }
-    const o = { font: FONTE, bold: r.b || undefined, italics: r.i || undefined, color: COR(r.c), size: r.sz ? HP(r.sz) : undefined, characterSpacing: r.cs ? Math.round(r.cs * 20) : undefined, break: r.br ? 1 : undefined };
+    const o = { font: FONTE, bold: r.b || undefined, italics: r.i || undefined, strike: r.risc || undefined, color: COR(r.c), size: r.sz ? HP(r.sz) : undefined, characterSpacing: r.cs ? Math.round(r.cs * 20) : undefined, break: r.br ? 1 : undefined };
     if (r.pg) return new D.TextRun({ ...o, children: [D.PageNumber.CURRENT] });
     return new D.TextRun({ ...o, text: r.t });
   }
@@ -3561,6 +3652,7 @@ const CRM = (() => {
     us: { nome: 'Ultrassom', prazo: '24 a 48 horas' },
     segvia: { nome: '2ª via e assinaturas', prazo: '24 a 48 horas' },
     doc: { nome: 'Documentos SST', prazo: '' },
+    coord: { nome: 'Coordenação médica (valor mensal)', prazo: '' },
     outro: { nome: 'Outros', prazo: '24 a 48 horas' }
   };
   const RAPIDOS = new Set(['epf', 'micologico-de-unha', 'reticulocitos', 'tipagem-sanguinea', 'vhs', 'albumina', 'amilase', 'lipase', 'calcio',
@@ -3592,10 +3684,16 @@ const CRM = (() => {
       return c;
     });
     CATID = new Map(CAT.map(c => [c.id, c]));
-    Leitor.build(CAT.filter(c => !c.removido));
+    Leitor.build(CAT.filter(c => !c.removido && c.g !== 'coord'));
   }
   const prazoPadrao = c => c.prazo || (c.g === 'labext' && RAPIDOS.has(c.id) ? '24 a 48 horas' : (GRUPOS[c.g] || GRUPOS.outro).prazo);
   const precoTabela = (c, tipo) => +(tipo === 'particular' ? c.part : c.conv) || 0;
+
+  /* coordenação médica: valor mensal (coluna convênio) e valor De (coluna particular) da tabela de preços */
+  function coordPrecos() {
+    const c = CATID.get('coord-medica');
+    return c && !c.removido ? { valor: c.conv || null, de: c.part || null } : { valor: null, de: null };
+  }
 
   /* ---------- números ---------- */
   function parseValor(s) {
@@ -3629,7 +3727,8 @@ const CRM = (() => {
         secoes: { estrutura: true, pcmso: true, esocial: true, aso: true, laboratorio: true, equipamentos: true, aceite: true, institucional: true },
         apresentacao: '', pagamento: 'O pagamento será realizado em 30 (trinta) dias corridos após a emissão da Nota Fiscal, via PIX ou transferência bancária.',
         prazoDocs: 'de 3 a 4 dias após o recebimento das informações da empresa.', mostrarQtd: 'auto', mostrarTotal: false,
-        modelo: LS.get(KEY.modelo, 'completa') === 'simples' ? 'simples' : 'completa', orientacoes: true
+        modelo: LS.get(KEY.modelo, 'completa') === 'simples' ? 'simples' : 'completa', orientacoes: true,
+        coord: { incluir: false, valor: null, valorDe: null, itens: { ...PDFDoc.COORD_PADRAO }, obs: '' }
       },
       exemplo: false
     };
@@ -3638,7 +3737,8 @@ const CRM = (() => {
     const b = novoEstado(s?.tipo || 'particular');
     if (!s || typeof s !== 'object') return b;
     return { ...b, ...s, cliente: { ...b.cliente, ...(s.cliente || {}) }, pagamento: { ...b.pagamento, ...(s.pagamento || {}) },
-      ocup: { ...b.ocup, ...(s.ocup || {}), modelo: s.ocup ? (s.ocup.modelo || 'completa') : b.ocup.modelo, secoes: { ...b.ocup.secoes, ...((s.ocup || {}).secoes || {}) } }, itens: Array.isArray(s.itens) ? s.itens : [] };
+      ocup: { ...b.ocup, ...(s.ocup || {}), modelo: s.ocup ? (s.ocup.modelo || 'completa') : b.ocup.modelo, secoes: { ...b.ocup.secoes, ...((s.ocup || {}).secoes || {}) },
+        coord: { ...b.ocup.coord, ...((s.ocup || {}).coord || {}), itens: { ...b.ocup.coord.itens, ...(((s.ocup || {}).coord || {}).itens || {}) } } }, itens: Array.isArray(s.itens) ? s.itens : [] };
   }
   let state;
 
@@ -3728,7 +3828,7 @@ const CRM = (() => {
   /* IA */
   let iaCtl = null;
   function promptIA(texto, comImagem) {
-    const tabela = CAT.filter(c => !c.removido).map(c => `${c.id} | ${c.nome}`).join('\n');
+    const tabela = CAT.filter(c => !c.removido && c.g !== 'coord').map(c => `${c.id} | ${c.nome}`).join('\n');
     return `Você vai ler uma solicitação de orçamento recebida pela OPUS Saúde Acessível (clínica de medicina ocupacional e exames em Parauapebas-PA) e identificar quais itens da TABELA foram pedidos.
 
 Regras:
@@ -4037,9 +4137,24 @@ ${texto || '(sem texto; use as imagens)'}
     $('#op-total').checked = !!state.ocup.mostrarTotal;
     $('#op-qtd').value = state.ocup.mostrarQtd || 'auto';
     for (const el of $$('[data-sec]')) el.checked = !!state.ocup.secoes[el.dataset.sec];
+    renderCoord();
     const vf = $('#valor-final');
     if (document.activeElement !== vf) vf.value = state.valorFinal === null || state.valorFinal === undefined ? '' : fmtValor(state.valorFinal);
     $('#bt-final-limpar').hidden = state.valorFinal === null || state.valorFinal === undefined;
+  }
+
+  /* ---------- coordenação médica ---------- */
+  function renderCoord() {
+    const co = state.ocup.coord;
+    $('#co-on').checked = !!co.incluir;
+    $('#co-cfg').hidden = !co.incluir;
+    const box = $('#co-itens');
+    if (!box.children.length) box.innerHTML = PDFDoc.COORD_ITENS.map(([id, t]) => `<label class="chk"><input type="checkbox" data-co="${id}"><span>${esc(t)}</span></label>`).join('');
+    for (const el of $$('[data-co]')) el.checked = !!co.itens[el.dataset.co];
+    for (const [sel, k] of [['#co-valor', 'valor'], ['#co-de', 'valorDe']]) { const el = $(sel); if (document.activeElement !== el) el.value = fmtValor(co[k]); }
+    const ob = $('#co-obs'); if (document.activeElement !== ob) ob.value = co.obs || '';
+    const p = coordPrecos();
+    $('#co-tab').textContent = p.valor ? `Tabela de preços: ${brl(p.valor)}/mês${p.de ? ' (De ' + brl(p.de) + ')' : ''}` : '';
   }
 
   /* ---------- documentos rápidos ---------- */
@@ -4144,6 +4259,13 @@ ${texto || '(sem texto; use as imagens)'}
       h += `<div class="pg"><div><small>À vista ${c.pctVista ? '(-' + String(c.pctVista).replace('.', ',') + '%)' : ''}</small><strong>${brl(c.vista)}</strong></div><div><small>Crédito</small><strong>${c.parc > 1 ? c.parc + 'x ' + brl(c.parcela) : brl(c.final)}</strong></div></div>`;
     } else {
       h += `<span class="hint" style="margin:0">${state.tipo === 'documentos' ? 'Proposta de uma página, com o total no PDF.' : (c.temFinal || c.algumaQtd || state.ocup.mostrarTotal) ? 'O total aparece no PDF.' : 'O PDF mostra os valores unitários. O total entra quando houver quantidade, valor final ou a opção marcada.'}</span>`;
+    }
+    if (state.tipo === 'ocupacional' && state.ocup.coord.incluir) {
+      const cv = Number(state.ocup.coord.valor) || 0;
+      h += `<div class="tot-l tot-coord" title="Valor mensal, à parte dos exames"><span>Coordenação médica</span><span>${cv ? brl(cv) + '/mês' : 'sem valor'}</span></div>`;
+      if (!cv) h += `<span class="pill warn">Informe o valor mensal da coordenação</span>`;
+      const it = state.ocup.coord.itens || {};
+      if ((it.coordenacao || it.documentos) && state.itens.some(i => i.catId === 'doc-pcmso')) h += `<span class="pill warn">O PCMSO já faz parte da coordenação. Confira se ele deve continuar como documento cobrado à parte.</span>`;
     }
     if (zeros) h += `<span class="pill warn">${zeros} ${zeros === 1 ? 'item sem valor' : 'itens sem valor'}</span>`;
     $('#tot').innerHTML = h;
@@ -4417,7 +4539,7 @@ ${texto || '(sem texto; use as imagens)'}
       h += `<tr data-id="${esc(c.id)}"${c.removido ? ' style="opacity:.55"' : ''}>
         <td><input type="text" data-pf="nome" value="${esc(c.nome)}" ${ro ? 'disabled' : ''} aria-label="Nome">
           ${c.g === 'doc' ? `<input type="text" data-pf="info" value="${esc(c.info || '')}" placeholder="Descrição que aparece na proposta" style="margin-top:4px;font-size:12.5px" ${ro ? 'disabled' : ''} aria-label="Descrição na proposta">` : c.g !== 'segvia' ? `<input type="text" data-pf="preparo" value="${esc(c.preparo || '')}" placeholder="Orientação de preparo (opcional)" style="margin-top:4px;font-size:12.5px" ${ro ? 'disabled' : ''} aria-label="Preparo">` : ''}
-          <div class="orig">${esc((GRUPOS[c.g] || GRUPOS.outro).nome)}${c.alterado ? ' · <span class="alt">alterado</span>' : ''}${c.novo ? ' · <span class="alt">item novo</span>' : ''}${dif ? ` · original ${esc(brl(b.conv))} / ${esc(brl(b.part))}` : ''}${c.removido ? ' · removido das leituras' : ''}</div></td>
+          <div class="orig">${esc((GRUPOS[c.g] || GRUPOS.outro).nome)}${c.g === 'coord' ? ' · convênio = valor mensal oferecido; particular = valor De, riscado' : ''}${c.alterado ? ' · <span class="alt">alterado</span>' : ''}${c.novo ? ' · <span class="alt">item novo</span>' : ''}${dif ? ` · original ${esc(brl(b.conv))} / ${esc(brl(b.part))}` : ''}${c.removido ? ' · removido das leituras' : ''}</div></td>
         <td class="v"><input type="text" inputmode="decimal" data-pf="conv" value="${esc(fmtValor(c.conv))}" ${ro ? 'disabled' : ''} aria-label="Valor convênio"></td>
         <td class="v"><input type="text" inputmode="decimal" data-pf="part" value="${esc(fmtValor(c.part))}" ${ro ? 'disabled' : ''} aria-label="Valor particular"></td>
         <td class="pz"><input type="text" list="prazos-pr" data-pf="prazo" value="${esc(c.prazo || '')}" placeholder="${esc(prazoPadrao({ ...c, prazo: '' }))}" ${ro ? 'disabled' : ''} aria-label="Prazo"></td>
@@ -4519,6 +4641,20 @@ ${texto || '(sem texto; use as imagens)'}
     $('#op-qtd').onchange = e => { state.ocup.mostrarQtd = e.target.value; changed(); };
     for (const el of $$('[data-sec]')) el.onchange = () => { state.ocup.secoes[el.dataset.sec] = el.checked; $('#op-apres').placeholder = PDFDoc.apresentacaoPadrao(state); changed(); };
     $('#bt-apres-padrao').onclick = () => { state.ocup.apresentacao = ''; renderForm(); changed(); };
+    $('#co-on').onchange = e => {
+      const co = state.ocup.coord;
+      co.incluir = e.target.checked;
+      if (co.incluir && !co.valor) { const p = coordPrecos(); co.valor = p.valor; if (co.valorDe == null) co.valorDe = p.de; }
+      renderForm(); changed();
+      if (co.incluir && !co.valor) $('#co-valor').focus();
+    };
+    for (const [sel, k] of [['#co-valor', 'valor'], ['#co-de', 'valorDe']]) {
+      $(sel).addEventListener('input', e => { state.ocup.coord[k] = parseValor(e.target.value); changed(); });
+      $(sel).addEventListener('change', () => renderForm());
+    }
+    $('#co-obs').addEventListener('input', e => { state.ocup.coord.obs = e.target.value; changed(); });
+    $('#co-itens').addEventListener('change', e => { const id = e.target.dataset.co; if (!id) return; state.ocup.coord.itens[id] = e.target.checked; changed(); });
+    $('#bt-co-tab').onclick = () => { const p = coordPrecos(); if (!p.valor) { toast('A coordenação médica não tem valor na tabela de preços.'); return; } state.ocup.coord.valor = p.valor; state.ocup.coord.valorDe = p.de; renderForm(); changed(); };
 
     const vf = $('#valor-final');
     vf.addEventListener('input', () => { state.valorFinal = parseValor(vf.value); changed(); });
@@ -4619,7 +4755,7 @@ ${texto || '(sem texto; use as imagens)'}
 
     const gs = $('#pr-g'), ng = $('#ni-g');
     gs.innerHTML = '<option value="">Todos os grupos</option>' + Object.entries(GRUPOS).map(([k, v]) => `<option value="${k}">${esc(v.nome)}</option>`).join('');
-    ng.innerHTML = Object.entries(GRUPOS).map(([k, v]) => `<option value="${k}"${k === 'complementar' ? ' selected' : ''}>${esc(v.nome)}</option>`).join('');
+    ng.innerHTML = Object.entries(GRUPOS).filter(([k]) => k !== 'coord').map(([k, v]) => `<option value="${k}"${k === 'complementar' ? ' selected' : ''}>${esc(v.nome)}</option>`).join('');
     $('#pr-q').addEventListener('input', renderPrecos);
     gs.addEventListener('change', renderPrecos);
     $('#precos-tb').addEventListener('change', e => {
