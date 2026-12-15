@@ -77,8 +77,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card-h h2 { font-family: var(--f-display); font-size: 17px; font-weight: 650; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
 .card-h .aux { margin-left: auto; color: var(--muted); font-size: 12.5px; }
 .hint { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
-label.f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-label.f > span { font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+label.f, div.f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+label.f > span, div.f > span { font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 input[type=text], input[type=number], input[type=date], input[type=search], select, textarea {
   width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; min-width: 0;
 }
@@ -476,6 +476,45 @@ body[data-tipo="ocupacional"][data-modelo="simples"] .so-simples { display: flex
 .tot-coord { color: var(--brand); border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
 .tot-coord span:last-child { white-space: nowrap; font-weight: 600; }
 
+/* dados para faturamento */
+.fat { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); margin-top: 2px; }
+.fat > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; cursor: pointer; list-style: none; font-weight: 600; font-size: 13.5px; }
+.fat > summary::-webkit-details-marker { display: none; }
+.fat > summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; flex: none; margin-right: 2px; }
+.fat[open] > summary::before { transform: rotate(45deg); }
+.fat-tt { flex: 1; }
+.fat-c { padding: 0 11px 11px; }
+.fat-c input { background: var(--surface); }
+
+/* contrato */
+body:not([data-tipo="ocupacional"]) .so-contrato { display: none !important; }
+.modal-ct { width: min(760px, 100%); max-height: calc(100dvh - 32px); padding: 0; gap: 0; overflow: hidden; }
+.ct-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.ct-corpo { overflow: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+.ct-g { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px 12px; margin: 0; min-width: 0; }
+.ct-g legend { font-weight: 700; font-size: 13px; padding: 0 6px; color: var(--ink); }
+.ct-coord { border-color: var(--brand); background: var(--brand-soft); }
+.ct-coord input, .ct-coord select { background: var(--surface); }
+.ct-escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ct-op { display: flex; gap: 9px; align-items: flex-start; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-sm); padding: 9px 10px; cursor: pointer; }
+.ct-op:has(input:checked) { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset; }
+.ct-op input { margin-top: 3px; accent-color: var(--brand); }
+.ct-op span { display: flex; flex-direction: column; gap: 1px; }
+.ct-op small { color: var(--muted); font-size: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ct-par { display: flex; gap: 6px; align-items: flex-end; }
+.ct-par > * { flex: 1; min-width: 0; }
+.ct-local { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; }
+.ct-local .f { flex: 1 1 220px; }
+.ct-acoes { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 12px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.ct-acoes .hint { margin: 0 auto 0 0; flex: 1 1 180px; min-width: 0; }
+.ct-acoes .btn { flex: none; }
+#ct-fat { margin: 0; }
+@media (max-width: 640px) {
+  .ct-escolha, .grid3 { grid-template-columns: 1fr; }
+  .ct-acoes .hint { flex-basis: 100%; }
+}
+
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -577,6 +616,7 @@ body[data-tipo="ocupacional"][data-modelo="simples"] .so-simples { display: flex
       <button type="button" class="btn so-prop" id="bt-salvar" title="Salvar proposta"><svg class="ico"><use href="#i-save"/></svg><span class="tx">Salvar</span></button>
       <button type="button" class="btn so-prop" id="bt-copiar" title="Copiar texto para WhatsApp ou e-mail"><svg class="ico"><use href="#i-copy"/></svg><span class="tx">Copiar texto</span></button>
       <button type="button" class="btn so-prop" id="bt-word" title="Baixar em Word (.docx) para editar"><svg class="ico"><use href="#i-word"/></svg><span class="tx">Baixar Word</span></button>
+      <button type="button" class="btn so-prop so-contrato" id="bt-contrato" title="Gerar o contrato de prestação de serviços a partir desta proposta"><svg class="ico"><use href="#i-file"/></svg><span class="tx">Contrato</span></button>
       <button type="button" class="btn pri so-prop" id="bt-pdf"><svg class="ico"><use href="#i-down"/></svg><span class="tx">Baixar PDF</span></button>
       <div class="usr">
         <button type="button" class="btn ghost usr-bt" id="bt-usuario" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-usuario"><span class="av" id="usr-av"></span><span class="tx" id="usr-nome"></span></button>
@@ -641,6 +681,23 @@ body[data-tipo="ocupacional"][data-modelo="simples"] .so-simples { display: flex
         <label class="f"><span>Validade (dias)</span><input type="number" id="c-val-o" min="1" max="365"></label>
         <label class="f"><span>Data</span><input type="date" id="c-data-o"></label>
         <p class="hint span2" style="margin:0">Telefone e e-mail do contato ficam no controle de propostas e não aparecem no PDF.</p>
+        <details class="fat span2" id="fat">
+          <summary><span class="fat-tt">Dados para faturamento (NF e boleto)</span><span class="pill" id="fat-st"></span></summary>
+          <div class="fat-c">
+            <p class="hint" style="margin:0 0 8px">Preenchimento obrigatório pela empresa. Em branco, a proposta sai com os campos para o cliente preencher. Se você já tiver os dados, preencha aqui: eles saem na proposta para conferência e vão para o contrato. Sem esses dados, a NF e o boleto são emitidos com o CNPJ da empresa contratante.</p>
+            <div class="grid2">
+              <label class="f span2"><span>Razão social</span><input type="text" data-fat="razao" autocomplete="off"></label>
+              <label class="f"><span>CNPJ</span><input type="text" data-fat="cnpj" autocomplete="off" inputmode="numeric"></label>
+              <label class="f"><span>Inscrição estadual / municipal</span><input type="text" data-fat="ie" autocomplete="off"></label>
+              <label class="f span2"><span>Endereço completo, com CEP</span><input type="text" data-fat="endereco" autocomplete="off"></label>
+              <label class="f"><span>E-mail para envio da NF e do boleto</span><input type="email" data-fat="email" autocomplete="off" spellcheck="false" inputmode="email"></label>
+              <label class="f"><span>Telefone do financeiro</span><input type="text" data-fat="telefone" autocomplete="off" inputmode="tel"></label>
+              <label class="f"><span>Responsável pelo financeiro</span><input type="text" data-fat="responsavel" autocomplete="off"></label>
+              <label class="f"><span>Centro de custo / Pedido de compra</span><input type="text" data-fat="centro" autocomplete="off"></label>
+            </div>
+            <div class="row mt"><button type="button" class="btn sm ghost" id="bt-fat-empresa">Copiar empresa e CNPJ do cliente</button><button type="button" class="btn sm ghost" id="bt-fat-limpar">Limpar</button></div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -852,6 +909,84 @@ body[data-tipo="ocupacional"][data-modelo="simples"] .so-simples { display: flex
     <p class="hint" style="margin:0">A senha também vale para o sistema comercial, porque o login é o mesmo.</p>
     <p class="erro" id="tr-erro" role="alert" hidden></p>
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="tr-cancelar">Cancelar</button><button type="submit" class="btn pri" id="tr-bt">Salvar nova senha</button></div>
+  </form>
+</div>
+<div class="modal" id="modal-contrato" hidden>
+  <form class="modal-c modal-ct" id="f-ct" role="dialog" aria-modal="true" aria-labelledby="h-ct" novalidate>
+    <div class="ct-h">
+      <div><h3 id="h-ct">Contrato de prestação de serviços</h3><p class="hint" id="ct-base" style="margin:2px 0 0"></p></div>
+      <button type="button" class="btn sm ghost" id="ct-fechar" aria-label="Fechar"><svg class="ico"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="ct-corpo">
+      <fieldset class="ct-g ct-coord">
+        <legend>Coordenação médica no contrato</legend>
+        <div class="ct-escolha" role="radiogroup" aria-label="Incluir a coordenação médica no contrato">
+          <label class="ct-op"><input type="radio" name="ct-b" value="1"><span><b>Incluir a coordenação médica</b><small>Modalidade B, mensalidade fixa e Anexo II</small></span></label>
+          <label class="ct-op"><input type="radio" name="ct-b" value="0"><span><b>Não incluir</b><small>Contrato só com os exames (Modalidade A)</small></span></label>
+        </div>
+        <p class="hint" id="ct-b-hint" style="margin:8px 0 0"></p>
+        <div class="grid2 mt" id="ct-b-cfg">
+          <label class="f"><span>Valor da mensalidade</span><input type="text" class="num" inputmode="decimal" data-ct="b.valor" data-tipo="valor" placeholder="0,00" autocomplete="off"></label>
+          <label class="f"><span>Efetivo contratado (até)</span><input type="number" min="1" data-ct="b.efetivo" placeholder="nº de colaboradores"></label>
+          <label class="f span2"><span>Médico responsável pelo PCMSO</span><input type="text" data-ct="b.medico" autocomplete="off"></label>
+          <label class="f"><span>Valor por colaborador excedente</span><input type="text" class="num" inputmode="decimal" data-ct="b.excedente" data-tipo="valor" placeholder="Em branco: linha para preencher" autocomplete="off"></label>
+          <label class="f"><span>Início da cobrança</span><input type="date" data-ct="b.inicioCobranca"></label>
+          <div class="f"><span>Visitas técnicas incluídas</span><div class="ct-par"><input type="number" min="0" data-ct="b.visitas" placeholder="qtd."><select data-ct="b.visitasPer"><option value="mês">por mês</option><option value="trimestre">por trimestre</option><option value="semestre">por semestre</option></select></div></div>
+          <div class="f"><span>Médico in loco (horas)</span><div class="ct-par"><input type="number" min="0" data-ct="b.inlocoHoras" placeholder="não incluído"><select data-ct="b.inlocoPer"><option value="semana">por semana</option><option value="mês">por mês</option></select></div></div>
+          <label class="f"><span>Exames ocupacionais</span><select data-ct="b.exames"><option value="parte">Cobrados à parte (Anexo I)</option><option value="incluidos">Incluídos na mensalidade</option></select></label>
+          <label class="f" id="ct-ex-lista"><span>Exames incluídos</span><input type="text" data-ct="b.examesLista" autocomplete="off" placeholder="Ex.: exame clínico e audiometria"></label>
+        </div>
+      </fieldset>
+      <fieldset class="ct-g">
+        <legend>Contrato</legend>
+        <div class="grid3">
+          <label class="f"><span>Nº do contrato</span><input type="text" data-ct="numero" placeholder="Ex.: 015/2026" autocomplete="off"></label>
+          <label class="f"><span>Data do contrato</span><input type="date" data-ct="data"></label>
+          <label class="f"><span>Início dos serviços</span><input type="date" data-ct="inicio"></label>
+        </div>
+      </fieldset>
+      <fieldset class="ct-g">
+        <legend>Contratante</legend>
+        <div class="grid2">
+          <label class="f span2"><span>Razão social</span><input type="text" data-ct="cte.razao" autocomplete="off"></label>
+          <label class="f"><span>Nome fantasia</span><input type="text" data-ct="cte.fantasia" autocomplete="off"></label>
+          <label class="f"><span>CNPJ</span><input type="text" data-ct="cte.cnpj" autocomplete="off"></label>
+          <label class="f"><span>Inscrição estadual / municipal</span><input type="text" data-ct="cte.ie" autocomplete="off"></label>
+          <label class="f"><span>Endereço completo</span><input type="text" data-ct="cte.endereco" autocomplete="off"></label>
+          <label class="f"><span>Representante legal (nome)</span><input type="text" data-ct="cte.repNome" autocomplete="off"></label>
+          <div class="f"><span>Cargo e CPF do representante</span><div class="ct-par"><input type="text" data-ct="cte.repCargo" autocomplete="off" placeholder="Cargo" aria-label="Cargo do representante"><input type="text" data-ct="cte.repCpf" autocomplete="off" placeholder="CPF" aria-label="CPF do representante"></div></div>
+        </div>
+      </fieldset>
+      <fieldset class="ct-g">
+        <legend>Representante da OPUS</legend>
+        <div class="grid3">
+          <label class="f"><span>Nome</span><input type="text" data-ct="opus.nome" autocomplete="off"></label>
+          <label class="f"><span>Cargo</span><input type="text" data-ct="opus.cargo" autocomplete="off"></label>
+          <label class="f"><span>CPF</span><input type="text" data-ct="opus.cpf" autocomplete="off"></label>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Fica guardado neste computador para os próximos contratos.</p>
+      </fieldset>
+      <fieldset class="ct-g">
+        <legend>Quadro resumo</legend>
+        <div class="grid3">
+          <label class="f"><span>Prazo de pagamento (dias)</span><input type="number" min="1" data-ct="prazo"></label>
+          <label class="f"><span>Pedido de compra (PC)</span><select data-ct="pc"><option value="">Deixar para marcar</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+          <label class="f"><span>Faturamento por centro de custo</span><select data-ct="cc"><option value="">Deixar para marcar</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+        </div>
+        <div class="ct-local mt">
+          <label class="chk"><input type="checkbox" data-ct="local.sede"><span>Sede da OPUS em Parauapebas</span></label>
+          <label class="chk"><input type="checkbox" data-ct="local.inloco"><span>In loco (Termo Aditivo)</span></label>
+          <label class="f"><span>Clínica parceira em (cidade/UF)</span><input type="text" data-ct="local.parceira" autocomplete="off" placeholder="Em branco: não se aplica"></label>
+        </div>
+      </fieldset>
+      <p class="banner warn" id="ct-fat" hidden></p>
+    </div>
+    <div class="ct-acoes">
+      <span class="hint">Campos em branco saem com linha para preencher à mão ou no Word.</span>
+      <button type="button" class="btn ghost" id="ct-cancelar">Cancelar</button>
+      <button type="button" class="btn" id="ct-word"><svg class="ico"><use href="#i-word"/></svg>Baixar Word</button>
+      <button type="button" class="btn pri" id="ct-pdf"><svg class="ico"><use href="#i-down"/></svg>Baixar PDF</button>
+    </div>
   </form>
 </div>
 <div class="modal" id="modal-copia" hidden>
@@ -1432,6 +1567,63 @@ const PDFDoc = (() => {
     ]] }, layout: { fillColor: () => C.verde, hLineWidth: () => 0, vLineWidth: () => 0, paddingTop: () => pad, paddingBottom: () => pad, paddingLeft: () => 9, paddingRight: () => 9 }, margin: [0, 2, 0, 10], unbreakable: true };
   }
 
+  /* ---------- dados para faturamento (NF e boleto) ---------- */
+  const FAT_CAMPOS = [
+    ['razao', 'Razão social'], ['cnpj', 'CNPJ'], ['ie', 'Inscrição estadual / municipal'],
+    ['endereco', 'Endereço completo (com CEP)'], ['email', 'E-mail para envio da NF e do boleto'],
+    ['telefone', 'Telefone do financeiro'], ['responsavel', 'Responsável pelo financeiro'], ['centro', 'Centro de custo / Pedido de compra']
+  ];
+  const FAT_OBRIG = ['razao', 'cnpj', 'endereco', 'email'];
+  const FAT_AVISO = 'Preenchimento obrigatório. Caso estes dados não sejam informados, a Nota Fiscal e o boleto serão emitidos com o CNPJ da empresa contratante.';
+  const fatDe = st => st.fat || {};
+  const fatVal = (st, id) => String(fatDe(st)[id] || '').trim();
+  function fatStatus(st) {
+    const n = FAT_OBRIG.filter(id => fatVal(st, id)).length;
+    return n === FAT_OBRIG.length ? 'completo' : (FAT_CAMPOS.some(([id]) => fatVal(st, id)) ? 'parcial' : 'vazio');
+  }
+  // valor preenchido ou espaço para a empresa escrever
+  const fatCel = (st, id, extra = {}) => { const t = fatVal(st, id); return t ? { text: t, fontSize: 8.8, ...extra } : { text: ' ', fontSize: 8.8, margin: [0, 5, 0, 5], ...extra }; };
+  const fatRot = t => ({ text: t, bold: true, color: C.verde, fontSize: 7.9 });
+  function fatAviso(st) {
+    return fatStatus(st) === 'completo'
+      ? 'Confira os dados abaixo. A Nota Fiscal e o boleto serão emitidos com estas informações; alterações devem ser comunicadas antes do primeiro faturamento.'
+      : FAT_AVISO;
+  }
+  // versão compacta (proposta simples e de documentos)
+  function blocoFaturamentoCompacto(st) {
+    const body = [
+      [fatRot('Razão social'), { ...fatCel(st, 'razao'), colSpan: 3 }, {}, {}],
+      [fatRot('CNPJ'), fatCel(st, 'cnpj'), fatRot('Insc. estadual/municipal'), fatCel(st, 'ie')],
+      [fatRot('Endereço (com CEP)'), { ...fatCel(st, 'endereco'), colSpan: 3 }, {}, {}],
+      [fatRot('E-mail para NF e boleto'), fatCel(st, 'email'), fatRot('Telefone do financeiro'), fatCel(st, 'telefone')],
+      [fatRot('Responsável financeiro'), fatCel(st, 'responsavel'), fatRot('Centro de custo / PC'), fatCel(st, 'centro')]
+    ];
+    return { stack: [
+      { text: [{ text: 'DADOS PARA FATURAMENTO (NF E BOLETO)', bold: true, color: C.verde, fontSize: 10, characterSpacing: 0.6 }], margin: [0, 0, 0, 3] },
+      { text: fatAviso(st), fontSize: 8, color: fatStatus(st) === 'completo' ? C.suave : C.verde, bold: fatStatus(st) !== 'completo', margin: [0, 0, 0, 5] },
+      { table: { widths: [98, '*', 104, '*'], body }, layout: { fillColor: (i, node, col) => (col === 0 || col === 2) ? C.claro : null, hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => C.borda, vLineColor: () => C.borda, paddingTop: () => 3.5, paddingBottom: () => 3.5, paddingLeft: () => 6, paddingRight: () => 6 } }
+    ], unbreakable: true, margin: [0, 0, 0, 12] };
+  }
+  // versão da proposta completa
+  function blocoFaturamento(st) {
+    return { stack: [
+      caixa(fatAviso(st)),
+      { table: { widths: [170, '*'], body: FAT_CAMPOS.map(([id, rot]) => [{ ...fatRot(rot), fontSize: 8.6 }, fatCel(st, id)]) },
+        layout: { fillColor: (i, node, col) => col === 0 ? C.claro : null, hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => C.borda, vLineColor: () => C.borda, paddingTop: () => 5, paddingBottom: () => 5, paddingLeft: () => 7, paddingRight: () => 7 } }
+    ], unbreakable: true, margin: [0, 0, 0, 10] };
+  }
+  function fatTexto(st) {
+    const L = [];
+    if (fatStatus(st) === 'vazio') {
+      L.push('Dados para faturamento (preenchimento obrigatório): razão social, CNPJ, inscrição estadual ou municipal, endereço completo com CEP, e-mail para envio da NF e do boleto, telefone e responsável pelo financeiro e, se houver, centro de custo ou pedido de compra. Sem esses dados, a Nota Fiscal e o boleto serão emitidos com o CNPJ da empresa contratante.');
+    } else {
+      L.push('Dados para faturamento (NF e boleto):');
+      for (const [id, rot] of FAT_CAMPOS) L.push(`${rot}: ${fatVal(st, id) || '(informar)'}`);
+      if (fatStatus(st) !== 'completo') L.push('Preenchimento obrigatório. Sem esses dados, a Nota Fiscal e o boleto serão emitidos com o CNPJ da empresa contratante.');
+    }
+    return L;
+  }
+
   /* ---------- blocos reutilizáveis ---------- */
   const semLinhas = { hLineWidth: () => 0, vLineWidth: () => 0 };
   function barra(txt, fill, size, pad, margin) {
@@ -1834,9 +2026,12 @@ const PDFDoc = (() => {
       cond.push(['Conformidade legal', 'Todos os serviços prestados em conformidade com as NRs vigentes']);
       content.push(tabela(['Item', 'Descrição'], cond.map(([a, b]) => [k(a), b]), [140, '*']));
 
+      content.push(sub(`${s}.3 Dados para faturamento (NF e boleto)`));
+      content.push(blocoFaturamento(st));
+
       if (S.aceite) {
         content.push({ text: '', pageBreak: 'before' });
-        content.push(sub(`${s}.3 Aceite da proposta comercial`));
+        content.push(sub(`${s}.4 Aceite da proposta comercial`));
         content.push(par([{ text: 'Ao assinar o presente documento, a ' }, { text: 'CONTRATANTE', bold: true }, { text: ' declara estar de acordo com todas as condições técnicas, operacionais e comerciais descritas nesta proposta, autorizando o início dos procedimentos para formalização contratual.' }]));
         const campo = (rot) => ({ table: { widths: [95, '*'], body: [[{ text: rot, bold: true, fontSize: 9, color: C.verde, margin: [0, 10, 0, 0] }, { text: ' ', margin: [0, 10, 0, 0] }]] }, layout: { hLineWidth: (i) => i === 1 ? 0.8 : 0, vLineWidth: () => 0, hLineColor: () => C.suave, paddingLeft: () => 0 }, margin: [0, 2, 0, 2] });
         content.push({ text: 'DADOS DA EMPRESA CONTRATANTE', bold: true, color: C.verde, fontSize: 9.5, margin: [0, 8, 0, 2] });
@@ -2034,6 +2229,7 @@ const PDFDoc = (() => {
       { text: 'CONDIÇÕES', bold: true, color: C.verde, fontSize: 10, characterSpacing: 0.6, margin: [0, 0, 0, 6] },
       { table: { widths: [120, '*'], body: cond.map(([a, b]) => [k(a), v(b)]) }, layout: zebra({ head: false }) }
     ], unbreakable: true, margin: [0, 0, 0, 14] });
+    content.push(blocoFaturamentoCompacto(st));
 
     if (st.observacoes && st.observacoes.trim()) content.push(par([{ text: 'Observações: ', bold: true, color: C.verde }, { text: st.observacoes.trim() }]));
 
@@ -2136,6 +2332,7 @@ const PDFDoc = (() => {
       { text: 'CONDIÇÕES', bold: true, color: C.verde, fontSize: 10, characterSpacing: 0.6, margin: [0, 0, 0, 6] },
       { table: { widths: [120, '*'], body: cond.map(([a, b]) => [k(a), v(b)]) }, layout: zebra({ head: false }) }
     ], unbreakable: true, margin: [0, 0, 0, 12] });
+    content.push(blocoFaturamentoCompacto(st));
 
     if (o.orientacoes !== false && exames.length) {
       const ori = [
@@ -2231,6 +2428,8 @@ const PDFDoc = (() => {
     L.push('Pagamento: ' + (st.ocup.pagamento || '30 dias após a emissão da Nota Fiscal, via PIX ou transferência bancária.'));
     L.push(`Validade da proposta: ${st.validade || 30} dias.`);
     L.push('');
+    L.push(...fatTexto(st));
+    L.push('');
     L.push(st.tipo === 'ocupacional' && st.ocup.modelo === 'simples' ? 'O orçamento segue em anexo, em PDF.' : 'A proposta completa segue em anexo, em PDF.');
     L.push('');
     L.push('Atenciosamente,');
@@ -2258,9 +2457,429 @@ const PDFDoc = (() => {
     return ocupacional(st, ctx);
   }
 
-  return { montar, calc, brl, dataLonga, dataDe, textoParticular, textoOcupacional, imagensNecessarias, apresentacaoPadrao, OPUS, COORD_ITENS, COORD_PADRAO };
+  // peças de layout usadas pelo gerador de contrato
+  const util = { C, PAGE, semLinhas, th, k, v, zebra, tabela, secao, sub, par, caixa, rodape, r2, coordAtiva, coordItens, coordValor, fatVal, fatStatus, FAT_CAMPOS, FAT_AVISO };
+  return { montar, calc, brl, dataLonga, dataDe, textoParticular, textoOcupacional, imagensNecessarias, apresentacaoPadrao, OPUS, COORD_ITENS, COORD_PADRAO, FAT_CAMPOS, fatStatus, util };
 })();
 if (typeof module !== 'undefined') module.exports = PDFDoc;
+
+</script>
+<script>
+/* ===== Contrato de prestação de serviços de medicina do trabalho, montado a partir da proposta ===== */
+const Contrato = (() => {
+  /* ---------- números por extenso ---------- */
+  const UNI = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  const DEZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+  const CEN = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+  function ate999(n) {
+    if (n === 100) return 'cem';
+    const c = Math.floor(n / 100), r = n % 100, p = [];
+    if (c) p.push(CEN[c]);
+    if (r) {
+      if (r < 20) p.push(UNI[r]);
+      else { const d = Math.floor(r / 10), u = r % 10; p.push(u ? DEZ[d] + ' e ' + UNI[u] : DEZ[d]); }
+    }
+    return p.join(' e ');
+  }
+  function extenso(n) {
+    n = Math.floor(Math.abs(Number(n) || 0));
+    if (n === 0) return 'zero';
+    const mi = Math.floor(n / 1e6) % 1000, mil = Math.floor(n / 1e3) % 1000, un = n % 1000, bi = Math.floor(n / 1e9);
+    const partes = [];
+    if (bi) partes.push([bi, bi === 1 ? 'um bilhão' : ate999(bi) + ' bilhões']);
+    if (mi) partes.push([mi, mi === 1 ? 'um milhão' : ate999(mi) + ' milhões']);
+    if (mil) partes.push([mil, mil === 1 ? 'mil' : ate999(mil) + ' mil']);
+    if (un) partes.push([un, ate999(un)]);
+    let out = '';
+    partes.forEach(([v, t], i) => {
+      if (i === 0) { out = t; return; }
+      const ultimo = i === partes.length - 1;
+      out += (ultimo && (v < 100 || v % 100 === 0)) ? ' e ' + t : ' ' + t;
+    });
+    return out;
+  }
+  function reais(v) {
+    const cent = Math.round((Number(v) || 0) * 100);
+    const r = Math.floor(cent / 100), c = cent % 100, p = [];
+    if (r) p.push(extenso(r) + (r === 1 ? ' real' : (r % 1e6 === 0 ? ' de reais' : ' reais')));
+    if (c) p.push(extenso(c) + (c === 1 ? ' centavo' : ' centavos'));
+    return p.length ? p.join(' e ') : 'zero reais';
+  }
+
+  /* ---------- ordinais e campos em branco ---------- */
+  const ORD_F = ['PRIMEIRA', 'SEGUNDA', 'TERCEIRA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÉTIMA', 'OITAVA', 'NONA'];
+  const ORD_M = ['PRIMEIRO', 'SEGUNDO', 'TERCEIRO', 'QUARTO', 'QUINTO', 'SEXTO', 'SÉTIMO', 'OITAVO', 'NONO', 'DÉCIMO'];
+  const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  const nomeClausula = i => i < 9 ? ORD_F[i] : (i === 9 ? 'DÉCIMA' : 'DÉCIMA ' + ORD_F[i - 10]);
+  const titulo = s => s.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
+  const L = n => '_'.repeat(n);
+  const tx = v => String(v == null ? '' : v).trim();
+  const ou = (v, n) => tx(v) || L(n);
+  const NB = ' ';
+  const marca = on => on ? '(X)' : `(${NB}${NB}${NB})`;
+  function dataBR(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : `${L(4)}/${L(4)}/${L(6)}`;
+  }
+  const valorBR = v => (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  /* opções padrão do contrato a partir da proposta */
+  const MEDICO_PADRAO = 'Dr. Oderlan Rodrigues da Silva, Médico do Trabalho, CRM 9646/PA, RQE 8276';
+  function padrao(st) {
+    const c = PDFDoc.calc(st);
+    const exames = c.linhas.filter(l => l.g !== 'doc');
+    const f = st.fat || {};
+    const dias = /(\d{1,3})\s*(?:\(|dias)/i.exec(st.ocup.pagamento || '');
+    return {
+      numero: '', data: '', inicio: '',
+      modA: exames.length > 0, modB: !!(st.ocup.coord && st.ocup.coord.incluir),
+      cte: { razao: tx(f.razao) || tx(st.cliente.nome), fantasia: '', cnpj: tx(f.cnpj) || tx(st.cliente.cnpj), ie: tx(f.ie), endereco: tx(f.endereco), repNome: '', repCargo: '', repCpf: '' },
+      opus: { nome: '', cargo: '', cpf: '' },
+      local: { sede: true, parceira: '', inloco: false },
+      prazo: dias ? parseInt(dias[1], 10) : 30, pc: '', cc: '',
+      b: { valor: (st.ocup.coord && st.ocup.coord.valor) || null, medico: MEDICO_PADRAO, efetivo: '', excedente: null, visitas: '', visitasPer: 'mês', inlocoHoras: '', inlocoPer: 'semana', inicioCobranca: '', exames: 'parte', examesLista: '' }
+    };
+  }
+
+  /* ---------- montagem do documento ---------- */
+  function montar(st, op, images) {
+    const U = PDFDoc.util, C = U.C, OPUS = PDFDoc.OPUS;
+    const has = n => !!images[n];
+    const B = !!op.modB, A = !!op.modA;
+    const calc = PDFDoc.calc(st);
+    const exames = calc.linhas.filter(l => l.g !== 'doc');
+    const docs = calc.linhas.filter(l => l.g === 'doc');
+    const an = { precos: 'Anexo I', coord: B ? 'Anexo II' : '', contatos: B ? 'Anexo III' : 'Anexo II' };
+    const cte = op.cte || {}, b = op.b || {};
+    const numero = tx(op.numero) || `${L(6)}/${new Date().getFullYear()}`;
+    const dataExt = op.data ? PDFDoc.dataLonga(PDFDoc.dataDe(op.data)) : `${L(4)} de ${L(12)} de ${L(6)}`;
+
+    /* cláusulas (as que não se aplicam saem e a numeração se ajusta) */
+    const CL = [
+      { id: 'objeto', t: 'DO OBJETO', itens: [
+        { p: 'O presente Contrato tem por objeto a prestação, pela **CONTRATADA** à **CONTRATANTE**, de serviços especializados de Medicina do Trabalho, nas modalidades assinaladas no Quadro Resumo, em conformidade com a Norma Regulamentadora nº 7 (NR-7), a Norma Regulamentadora nº 1 (NR-1) e as demais normas aplicáveis.' },
+        { p: '**Modalidade A (Exames ocupacionais sob demanda):** realização dos exames clínicos ocupacionais e exames complementares previstos no Programa de Controle Médico de Saúde Ocupacional (PCMSO) da **CONTRATANTE**, com emissão do Atestado de Saúde Ocupacional (ASO), remunerados por procedimento efetivamente realizado, conforme valores do **{an:precos}**.' },
+        B && { p: '**Modalidade B (Coordenação Médica do PCMSO):** designação de médico do trabalho responsável pelo PCMSO da **CONTRATANTE** e execução das atividades descritas na {cl:coord}, remuneradas por mensalidade fixa, conforme valores e escopo do **{an:coord}**.' },
+        B && { p: 'As modalidades são independentes entre si. A contratação da Modalidade B não inclui o valor dos exames, que serão faturados conforme o {an:precos}, salvo disposição expressa em contrário no {an:coord}.' },
+        { p: 'Serviços não descritos neste Contrato e em seus Anexos, tais como elaboração de PGR, LTCAT, laudos de insalubridade e periculosidade, Análise Ergonômica do Trabalho (AET), avaliação de riscos psicossociais, exames toxicológicos, palestras, treinamentos, atendimento in loco e unidade móvel, poderão ser contratados mediante proposta específica e Termo Aditivo.' }
+      ] },
+      { id: 'local', t: 'DO LOCAL E HORÁRIO DE ATENDIMENTO', itens: [
+        { p: 'Os atendimentos serão realizados nas dependências da **CONTRATADA**, situada na Rua D, nº 402, Cidade Nova, Parauapebas/PA, de segunda a sexta-feira, das 06h30 às 17h00, e aos sábados, das 06h30 às 11h00, exceto feriados, podendo o horário ser alterado mediante comunicação prévia por escrito.' },
+        { p: 'Quando assinalado no Quadro Resumo, os atendimentos em outros municípios poderão ser realizados por clínica parceira indicada pela **CONTRATADA**, que permanecerá responsável perante a **CONTRATANTE** pela qualidade do serviço, pela padronização dos documentos e pelo faturamento.' },
+        { p: 'O atendimento fora das dependências da **CONTRATADA** (in loco), em feriados ou fora do horário regular dependerá de ajuste específico por escrito, inclusive quanto a valores, logística, equipe e responsabilidades, não se presumindo incluído no objeto deste Contrato.' }
+      ] },
+      { id: 'execucao', t: 'DA SOLICITAÇÃO E EXECUÇÃO DOS EXAMES', itens: [
+        { p: 'Os atendimentos serão realizados mediante solicitação formal da **CONTRATANTE**, por e-mail, requisição física, sistema **SIGMO Web** ou outro meio acordado entre as Partes, preferencialmente com antecedência mínima de 01 (um) dia útil, contendo obrigatoriamente:' },
+        { li: ['nome completo e CPF do colaborador;', 'setor, área de atuação, centro de custo e gerência;', 'cargo ou função exercida e Grupo Homogêneo de Exposição (GHE), quando houver;', 'tipo de exame: admissional, periódico, retorno ao trabalho, mudança de risco ocupacional ou demissional;', 'exames complementares a realizar, conforme o PCMSO vigente.'] },
+        { p: 'Os atendimentos serão realizados por agendamento prévio ou por ordem de chegada, conforme definido entre as Partes. No atendimento por ordem de chegada, a distribuição de senhas ocorrerá das **06h30 às 10h00**, observada a capacidade diária da clínica.' },
+        { p: 'A **CONTRATADA** realizará apenas os exames constantes na solicitação ou no PCMSO da **CONTRATANTE**. Exames adicionais solicitados pelo médico examinador para conclusão da aptidão serão comunicados à **CONTRATANTE** e faturados conforme o {an:precos}.' },
+        { p: 'Os prazos de entrega serão os seguintes, contados da realização do atendimento:' },
+        { li: ['ASO: no mesmo dia, quando todos os exames forem realizados na sede da **CONTRATADA** e não houver pendência de resultado;', 'laudos de exames realizados na sede: até 48 (quarenta e oito) horas úteis;', 'exames encaminhados a laboratório de apoio: de 03 (três) a 05 (cinco) dias úteis, ou conforme o prazo técnico de cada exame.'] },
+        { p: 'O ASO será emitido em formato físico ou eletrônico, conforme procedimento ajustado entre as Partes. Quando físico, será emitido em duas vias, nos termos da NR-7. Quando eletrônico, será assinado digitalmente pelo médico examinador, com certificado padrão ICP-Brasil, e disponibilizado por meio eletrônico seguro, preservando sua autenticidade, integridade e validade jurídica.' },
+        { p: 'O não comparecimento do colaborador, o atraso ou a recusa em realizar os exames não serão de responsabilidade da **CONTRATADA**. A realização de exames já faturados que necessitem ser repetidos por motivo atribuível ao colaborador ou à **CONTRATANTE** (jejum não cumprido, falta de documento, desistência) será cobrada como novo procedimento.' }
+      ] },
+      B && { id: 'coord', t: 'DA COORDENAÇÃO MÉDICA DO PCMSO (MODALIDADE B)', itens: [
+        { p: 'A **CONTRATADA** designará médico do trabalho, com registro no Conselho Regional de Medicina e Registro de Qualificação de Especialista (RQE), como responsável pelo PCMSO da **CONTRATANTE**, cuja identificação constará no {an:coord} e no próprio Programa. A substituição do médico responsável será comunicada por escrito à **CONTRATANTE**.' },
+        { p: 'Compõem o escopo da Coordenação Médica, conforme os itens assinalados no {an:coord}:' },
+        { li: ['elaboração do PCMSO com base no inventário de riscos do Programa de Gerenciamento de Riscos (PGR) da **CONTRATANTE**, e sua revisão sempre que houver alteração no PGR;', 'definição dos exames por função ou GHE e de sua periodicidade;', 'elaboração do Relatório Analítico anual do PCMSO;', 'análise dos resultados de exames e dos ASOs, com orientação sobre condutas, restrições e encaminhamentos;', 'acompanhamento de afastamentos, retornos ao trabalho e casos encaminhados ao INSS;', 'orientação técnica para emissão da Comunicação de Acidente de Trabalho (CAT) e para investigação de doenças relacionadas ao trabalho;', 'análise e homologação de atestados médicos, quando assinalado no {an:coord};', 'geração e envio dos eventos de saúde do eSocial (S-2220), quando assinalado no {an:coord};', 'visitas técnicas aos locais de trabalho e participação em reuniões de SST, na quantidade prevista no {an:coord}.'] },
+        { p: 'A elaboração do PCMSO depende do PGR atualizado da **CONTRATANTE**. Enquanto não houver PGR válido, o PCMSO poderá ser elaborado em caráter provisório, cabendo à **CONTRATANTE** a responsabilidade pelas consequências da ausência ou desatualização do PGR.' },
+        { p: 'A mensalidade é devida integralmente a cada mês de vigência, independentemente da quantidade de exames realizados no período. No primeiro e no último mês de vigência, o valor será calculado de forma proporcional aos dias de prestação.' },
+        { p: 'A mensalidade é calculada para o efetivo informado no {an:coord}. Quando o efetivo ativo ultrapassar o limite da faixa contratada por 02 (dois) meses consecutivos, a mensalidade será ajustada para a faixa correspondente ou acrescida do valor por colaborador excedente previsto no {an:coord}, a partir do mês seguinte, mediante comunicação por escrito.' },
+        { p: 'As atividades que excederem o previsto no {an:coord}, tais como visitas técnicas adicionais, deslocamentos para fora de Parauapebas/PA, perícias, assistência técnica em processos judiciais e elaboração de documentos não previstos, serão cobradas à parte, mediante orçamento prévio aprovado pela **CONTRATANTE**.' },
+        { p: 'Encerrado o Contrato, a **CONTRATADA** entregará à **CONTRATANTE** o PCMSO vigente e o último Relatório Analítico, e os prontuários médicos serão transferidos ao novo médico responsável indicado pela **CONTRATANTE**, mediante solicitação formal, observadas as normas do Conselho Federal de Medicina e a NR-7.' }
+      ] },
+      { id: 'obContratada', t: 'DAS OBRIGAÇÕES DA CONTRATADA', itens: [
+        { li: ['executar os serviços com profissionais legalmente habilitados, com registro nos respectivos conselhos de classe, e com equipamentos calibrados e aferidos;', 'manter Responsável Técnico médico perante o Conselho Regional de Medicina e as licenças sanitárias e de funcionamento válidas;', 'emitir os ASOs e laudos em conformidade com a NR-7 e com o PCMSO da **CONTRATANTE**;', 'guardar os prontuários médicos dos colaboradores pelo prazo mínimo previsto na NR-7, preservando o sigilo médico;', 'comunicar à **CONTRATANTE**, por escrito, qualquer fato que possa comprometer a execução dos serviços.'] }
+      ] },
+      { id: 'obContratante', t: 'DAS OBRIGAÇÕES DA CONTRATANTE', itens: [
+        { li: ['encaminhar os colaboradores com a solicitação completa prevista na {cl:execucao};', B ? 'fornecer o PCMSO vigente (Modalidade A) ou o PGR atualizado e as informações necessárias à sua elaboração (Modalidade B);' : 'fornecer o PCMSO vigente (Modalidade A);', 'manter atualizadas as informações cadastrais da empresa e dos colaboradores, incluindo razão social, CNPJ, endereço, unidades, funções, setores, ambientes de trabalho e contatos, comunicando qualquer alteração imediatamente;', 'responder pela veracidade e integridade das informações enviadas, especialmente cadastro, função, setor e enquadramento ocupacional dos colaboradores;', 'efetuar os pagamentos nos prazos e condições deste Contrato;', 'não alterar, rasurar ou utilizar os documentos emitidos pela **CONTRATADA** para finalidade diversa daquela a que se destinam.'] }
+      ] },
+      { id: 'precos', t: 'DOS PREÇOS E DA MEDIÇÃO', itens: [
+        { p: B ? 'Os preços dos serviços são os constantes no **{an:precos}** (procedimentos) e no **{an:coord}** (Coordenação Médica), que somente poderão ser alterados por acordo escrito entre as Partes ou na forma da {cl:reajuste}.'
+               : 'Os preços dos serviços são os constantes no **{an:precos}** (procedimentos), que somente poderão ser alterados por acordo escrito entre as Partes ou na forma da {cl:reajuste}.' },
+        { p: 'O faturamento será mensal. Até o 5º (quinto) dia útil do mês seguinte ao da prestação, a **CONTRATADA** enviará à **CONTRATANTE** o relatório de medição com a relação dos atendimentos realizados por colaborador, exames' + (B ? ', centro de custo e, quando aplicável, a mensalidade da Coordenação Médica.' : ' e centro de custo.') },
+        { p: 'A **CONTRATANTE** terá o prazo de **10 (dez) dias corridos**, contados do recebimento da medição, para aprová-la ou apresentar por escrito divergências fundamentadas. Não havendo manifestação no prazo, a medição será considerada aprovada.' },
+        { p: 'Havendo divergência parcial, a **CONTRATADA** faturará de imediato os itens não contestados, e os itens contestados serão faturados após a solução da divergência.' }
+      ] },
+      { id: 'faturamento', t: 'DO FATURAMENTO E PAGAMENTO', itens: [
+        { p: 'Quando assinalada no Quadro Resumo a exigência de Pedido de Compra (PC), a **CONTRATANTE** o emitirá em até **05 (cinco) dias úteis** após a aprovação da medição. O atraso na emissão do PC por motivo atribuível à **CONTRATANTE** não prorroga o prazo de pagamento, que será contado a partir da data em que o PC deveria ter sido disponibilizado.' },
+        { p: 'A **CONTRATADA** emitirá a Nota Fiscal e o boleto bancário, por Centro de Custo ou por CNPJ, conforme assinalado no Quadro Resumo. O pagamento será efetuado no prazo definido no Quadro Resumo, contado da emissão da Nota Fiscal.' },
+        { p: 'A Nota Fiscal e o boleto serão emitidos com os dados para faturamento indicados pela **CONTRATANTE** no {an:contatos}, de preenchimento obrigatório. Na ausência dessas informações, serão emitidos com a razão social e o CNPJ da **CONTRATANTE** qualificada neste Contrato.' },
+        { p: 'A contestação de uma Nota Fiscal não autoriza a retenção do pagamento das demais Notas Fiscais regularmente emitidas e não impugnadas, devendo cada faturamento ser tratado de forma independente.' },
+        { p: 'O pagamento por transferência, PIX ou outro meio diverso do boleto deverá ser informado com o envio do comprovante para identificação e baixa, correndo por conta da **CONTRATANTE** eventuais tarifas da forma de pagamento escolhida.' },
+        { p: 'O cancelamento, substituição ou alteração de Nota Fiscal por motivo imputável à **CONTRATANTE** implicará o ressarcimento dos tributos e custos administrativos efetivamente suportados pela **CONTRATADA**. Não haverá cobrança quando o erro for exclusivamente da **CONTRATADA**.' },
+        { p: 'As retenções tributárias na fonte, quando aplicáveis, serão feitas pela **CONTRATANTE** nos termos da legislação, com envio dos respectivos comprovantes à **CONTRATADA**.' },
+        { p: 'A **CONTRATANTE** indicará no {an:contatos} os responsáveis pelo recebimento do faturamento, comunicando qualquer alteração com antecedência mínima de 48 (quarenta e oito) horas. Falha nessa comunicação não justifica atraso no pagamento de faturas enviadas aos contatos anteriormente informados.' }
+      ] },
+      { id: 'inadimplemento', t: 'DO INADIMPLEMENTO', itens: [
+        { p: 'O atraso no pagamento acarretará **multa moratória de 2% (dois por cento)** sobre o valor devido, **juros de mora de 1% (um por cento) ao mês**, calculados proporcionalmente aos dias de atraso, e **atualização monetária pelo IPCA** ou índice oficial que o substitua, desde o vencimento até o efetivo pagamento.' },
+        { p: 'Permanecendo o atraso por mais de **30 (trinta) dias** do vencimento, a **CONTRATADA** notificará a **CONTRATANTE**, preferencialmente por e-mail, concedendo **05 (cinco) dias úteis** para regularização ou justificativa. Não havendo regularização, a **CONTRATADA** poderá suspender os serviços não emergenciais até a quitação do débito, sem prejuízo da cobrança administrativa ou judicial.' },
+        { p: B ? 'A suspensão prevista no parágrafo anterior não afasta a obrigação da **CONTRATANTE** de pagar a mensalidade da Coordenação Médica durante o período, nem transfere à **CONTRATADA** a responsabilidade por exames que deixarem de ser realizados em razão da suspensão.'
+               : 'A suspensão prevista no parágrafo anterior não transfere à **CONTRATADA** a responsabilidade por exames que deixarem de ser realizados em razão da suspensão.' }
+      ] },
+      { id: 'reajuste', t: 'DO REAJUSTE', itens: [
+        { p: `Os valores ${B ? 'dos Anexos I e II' : 'do Anexo I'} serão reajustados a cada 12 (doze) meses, contados da data de assinatura, pela variação acumulada do IPCA no período, ou de índice oficial que venha a substituí-lo, independentemente de Termo Aditivo.` },
+        { p: 'Independentemente do reajuste anual, as Partes poderão revisar os valores quando houver alteração legal ou normativa que modifique o escopo ou o custo dos serviços, ou aumento comprovado no custo de exames realizados por laboratório de apoio.' }
+      ] },
+      { id: 'responsabilidade', t: 'DA RESPONSABILIDADE TÉCNICA', itens: [
+        { p: 'A **CONTRATADA** responde tecnicamente pelos atos médicos praticados por seus profissionais, nos limites deste Contrato e das normas éticas e legais aplicáveis.' },
+        { p: 'A **CONTRATADA** não responde por danos decorrentes de: (i) informações incorretas, incompletas ou desatualizadas fornecidas pela **CONTRATANTE**; (ii) ausência ou desatualização do PGR; (iii) exames previstos no PCMSO e não solicitados ou não realizados por decisão da **CONTRATANTE** ou do colaborador; (iv) descumprimento, pela **CONTRATANTE**, das restrições e orientações registradas no ASO ou emitidas pelo médico responsável.' },
+        { p: 'A responsabilidade da **CONTRATADA** por perdas e danos decorrentes deste Contrato fica limitada ao valor total faturado nos 12 (doze) meses anteriores ao evento, exceto em caso de dolo ou culpa grave.' }
+      ] },
+      { id: 'dados', t: 'DA PROTEÇÃO DE DADOS E DO SIGILO', itens: [
+        { p: 'As Partes cumprirão a **Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais, LGPD)** e as orientações da Autoridade Nacional de Proteção de Dados (ANPD), adotando medidas técnicas e administrativas para garantir a segurança, a confidencialidade e a integridade dos dados pessoais tratados em razão deste Contrato.' },
+        { p: 'Os dados de saúde dos colaboradores são dados pessoais sensíveis e serão tratados exclusivamente para a execução deste Contrato e para o cumprimento de obrigações legais e regulatórias, com base no art. 11 da LGPD, vedado o uso para qualquer outra finalidade.' },
+        { p: 'A **CONTRATADA** disponibilizará à **CONTRATANTE** o ASO e as informações necessárias à gestão de saúde ocupacional, preservando o sigilo médico nos termos do Código de Ética Médica. Resultados de exames e informações clínicas serão compartilhados apenas nas hipóteses permitidas pela legislação e pelas normas do Conselho Federal de Medicina.' },
+        { p: 'As Partes manterão sigilo sobre todas as informações, documentos e dados a que tiverem acesso em razão deste Contrato, obrigação que se estende a seus empregados, prepostos e terceiros autorizados, mesmo após o encerramento do Contrato.' },
+        { p: 'Ocorrendo incidente de segurança que possa acarretar risco ou dano relevante aos titulares, a Parte que dele tomar conhecimento comunicará a outra por escrito, em até 48 (quarenta e oito) horas, com as informações disponíveis, sem prejuízo das comunicações devidas à ANPD e aos titulares.' },
+        { p: 'Encerrado o Contrato, os dados pessoais serão eliminados ou mantidos apenas pelo prazo necessário ao cumprimento de obrigações legais e regulatórias, incluindo a guarda de prontuários prevista na NR-7, ou ao exercício regular de direitos.' }
+      ] },
+      { id: 'conduta', t: 'DA CONDUTA E ANTICORRUPÇÃO', itens: [
+        { p: 'As Partes declaram conhecer e cumprir a Lei nº 12.846/2013 (Lei Anticorrupção), comprometendo-se a não oferecer, prometer ou receber vantagem indevida de qualquer natureza relacionada a este Contrato, inclusive para alterar resultados de exames ou conclusões de aptidão.' }
+      ] },
+      { id: 'vigencia', t: 'DA VIGÊNCIA E DA RESCISÃO', itens: [
+        { p: 'O presente Contrato terá vigência de **12 (doze) meses**, contados da data de sua assinatura, renovando-se automaticamente por iguais e sucessivos períodos, salvo manifestação em contrário de qualquer das Partes, por escrito, com antecedência mínima de **30 (trinta) dias** do término da vigência.' },
+        { p: 'Qualquer das Partes poderá rescindir o Contrato a qualquer tempo, sem multa, mediante aviso prévio por escrito de **30 (trinta) dias**, período em que os serviços continuarão a ser prestados e pagos normalmente.' },
+        { p: 'O Contrato poderá ser rescindido de imediato, mediante notificação, em caso de descumprimento de obrigação contratual não sanado em 10 (dez) dias após notificação, de recuperação judicial ou falência de qualquer das Partes, ou de violação da {cl:conduta}.' },
+        { p: 'Em qualquer hipótese de encerramento, a **CONTRATANTE** pagará os serviços prestados até a data do término, ' + (B ? 'inclusive a mensalidade proporcional da Coordenação Médica, ' : '') + 'e os exames iniciados serão concluídos e faturados.' }
+      ] },
+      { id: 'gerais', t: 'DAS DISPOSIÇÕES GERAIS', itens: [
+        { p: 'Este Contrato não gera vínculo empregatício entre a **CONTRATANTE** e os profissionais da **CONTRATADA**, cabendo a cada Parte, com exclusividade, as obrigações trabalhistas, previdenciárias e tributárias de seus próprios empregados.' },
+        { p: 'As comunicações entre as Partes serão feitas por escrito, preferencialmente pelos e-mails indicados no {an:contatos}, considerando-se recebidas na data do envio.' },
+        { p: 'A tolerância de qualquer das Partes quanto ao descumprimento de cláusula deste Contrato não constitui novação nem renúncia de direitos. Qualquer alteração deste Contrato somente terá validade por Termo Aditivo assinado pelas Partes.' },
+        { p: B ? 'Integram este Contrato o Anexo I (Tabela de Preços), o Anexo II (Coordenação Médica do PCMSO) e o Anexo III (Contatos Operacionais e Dados para Faturamento). Em caso de divergência, prevalece o disposto no corpo deste Contrato.'
+               : 'Integram este Contrato o Anexo I (Tabela de Preços) e o Anexo II (Contatos Operacionais e Dados para Faturamento). Em caso de divergência, prevalece o disposto no corpo deste Contrato.' }
+      ] },
+      { id: 'foro', t: 'DO FORO E DA ASSINATURA', itens: [
+        { p: 'As Partes elegem o foro da Comarca de **Parauapebas, Estado do Pará**, para dirimir quaisquer controvérsias oriundas deste Contrato, com renúncia a qualquer outro, por mais privilegiado que seja.' },
+        { p: 'As Partes reconhecem a validade da assinatura eletrônica deste Contrato, por plataforma eletrônica ou certificado digital, nos termos da Medida Provisória nº 2.200-2/2001 e da Lei nº 14.063/2020, com os mesmos efeitos da assinatura manuscrita. Quando assinado eletronicamente, fica dispensada a assinatura de testemunhas, nos termos do art. 784, § 4º, do Código de Processo Civil.' }
+      ] }
+    ].filter(Boolean);
+    const idx = {}; CL.forEach((c, i) => { idx[c.id] = i; });
+    const refCl = id => 'Cláusula ' + titulo(nomeClausula(idx[id]));
+    const subst = s => String(s).replace(/\{cl:(\w+)\}/g, (m, id) => refCl(id)).replace(/\{an:(\w+)\}/g, (m, id) => an[id]);
+    // trechos em negrito; a pontuação logo depois do negrito fica grudada nele (evita espaço antes da vírgula no texto justificado)
+    const rico = s => {
+      const out = [];
+      subst(s).split('**').forEach((seg, i) => {
+        if (!seg) return;
+        const ant = out[out.length - 1];
+        const m = !(i % 2) && ant && ant.bold ? /^[,.;:)]+/.exec(seg) : null;
+        if (m) { ant.text += m[0]; seg = seg.slice(m[0].length); if (!seg) return; }
+        out.push(i % 2 ? { text: seg, bold: true } : { text: seg });
+      });
+      return out;
+    };
+    const PAR = { alignment: 'justify', lineHeight: 1.25, margin: [0, 0, 0, 6] };
+
+    const content = [];
+    /* cabeçalho */
+    content.push({ text: `Parauapebas (PA), ${dataExt}`, alignment: 'right', margin: [0, 0, 0, 14] });
+    content.push({ text: 'CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE MEDICINA DO TRABALHO', bold: true, color: C.verde, fontSize: 12.5, alignment: 'center', margin: [0, 0, 0, 3] });
+    content.push({ text: `Nº ${numero}`, bold: true, alignment: 'center', fontSize: 10.5, margin: [0, 0, 0, 14] });
+
+    const cab = t => [{ text: t, bold: true, color: C.branco, fontSize: 9, colSpan: 2 }, {}];
+    const lin = (a, b) => [{ text: a, bold: true, color: C.verde, fontSize: 8.6 }, typeof b === 'object' && !Array.isArray(b) ? b : { text: b, fontSize: 8.8 }];
+    const quadro = (titulo2, linhas, larg = 150) => ({
+      table: { widths: [larg, '*'], headerRows: 1, dontBreakRows: true, body: [cab(titulo2), ...linhas.map(([a, b]) => lin(a, b))] },
+      layout: { fillColor: (i, node, col) => i === 0 ? C.verde : (col === 0 ? C.claro : null), hLineColor: () => C.borda, vLineColor: () => C.borda, hLineWidth: () => 0.6, vLineWidth: () => 0.6, paddingTop: () => 4, paddingBottom: () => 4, paddingLeft: () => 6, paddingRight: () => 6 },
+      margin: [0, 0, 0, 12]
+    });
+    const rep = (n, c, cpf) => `${ou(n, 26)}, ${ou(c, 16)}, CPF ${ou(cpf, 16)}`;
+    content.push({ ...quadro('CONTRATANTE', [
+      ['Razão social', ou(cte.razao, 40)], ['Nome fantasia', ou(cte.fantasia, 40)], ['CNPJ', ou(cte.cnpj, 24)],
+      ['Inscrição estadual / municipal', ou(cte.ie, 24)], ['Endereço', ou(cte.endereco, 60)],
+      ['Representante legal', rep(cte.repNome, cte.repCargo, cte.repCpf)]
+    ]), unbreakable: true });
+    content.push({ ...quadro('CONTRATADA', [
+      ['Razão social', 'OPUS SAÚDE ACESSÍVEL LTDA'], ['Nome fantasia', 'OPUS SAÚDE ACESSÍVEL'], ['CNPJ', OPUS.cnpj],
+      ['Inscrição estadual / municipal', 'Isento / 23382'], ['Registro no CRM-PA (pessoa jurídica)', OPUS.crm],
+      ['Endereço', 'Rua D, nº 402, Cidade Nova, Parauapebas/PA, CEP 68515-000'],
+      ['Responsável técnico', 'Dr. Oderlan Rodrigues da Silva, Médico do Trabalho, CRM 9646/PA, RQE 8276'],
+      ['Representante legal', rep(op.opus && op.opus.nome, op.opus && op.opus.cargo, op.opus && op.opus.cpf)]
+    ]), unbreakable: true });
+
+    const loc = op.local || {};
+    const linhas = (...ls) => ({ stack: ls.filter(Boolean).map((t, i) => ({ text: t, fontSize: 8.8, margin: [0, i ? 3 : 0, 0, 0] })) });
+    const simNao = (v, sim, nao) => `${marca(v === 'sim')} ${sim}   ${marca(v === 'nao')} ${nao}`;
+    const prazo = parseInt(op.prazo, 10);
+    content.push({ ...quadro('QUADRO RESUMO DA CONTRATAÇÃO', [
+      ['Contrato nº', numero],
+      ['Proposta comercial de referência', `Nº ${st.numero}, de ${dataBR(st.data)}`],
+      ['Data de assinatura', dataBR(op.data)],
+      ['Início da prestação dos serviços', dataBR(op.inicio)],
+      ['Modalidades contratadas', linhas(
+        [{ text: marca(A) + ' ' }, { text: 'Modalidade A:', bold: true }, { text: ' Exames e atendimentos ocupacionais sob demanda, pagos por procedimento (Anexo I)' }],
+        B && [{ text: marca(true) + ' ' }, { text: 'Modalidade B:', bold: true }, { text: ' Coordenação Médica do PCMSO, paga por mensalidade fixa (Anexo II)' }]
+      )],
+      ['Local de atendimento', linhas(
+        `${marca(loc.sede !== false)} Sede da CONTRATADA em Parauapebas/PA`,
+        `${marca(!!tx(loc.parceira))} Clínica parceira em ${ou(loc.parceira, 22)}`,
+        `${marca(!!loc.inloco)} In loco (somente mediante Termo Aditivo)`
+      )],
+      ['Prazo de pagamento', prazo > 0 ? `${String(prazo).padStart(2, '0')} (${extenso(prazo)}) dias corridos, contados da emissão da Nota Fiscal` : `${L(6)} dias corridos, contados da emissão da Nota Fiscal`],
+      ['Emissão de Pedido de Compra (PC)', simNao(op.pc, 'Sim, prazo de 05 (cinco) dias úteis após aprovação da medição', 'Não')],
+      ['Faturamento por Centro de Custo', simNao(op.cc, 'Sim', 'Não (faturamento único por CNPJ)')],
+      ['Vigência', `12 (doze) meses, com renovação automática (${refCl('vigencia')})`]
+    ]), unbreakable: true });
+
+    content.push({ text: rico('As Partes acima qualificadas, doravante denominadas em conjunto **Partes,** celebram o presente Contrato de Prestação de Serviços, que se regerá pelas cláusulas e condições a seguir.'), ...PAR, margin: [0, 2, 0, 10] });
+
+    /* cláusulas */
+    CL.forEach((cl, i) => {
+      const bloco = [{ text: `CLÁUSULA ${nomeClausula(i)}: ${cl.t}`, bold: true, color: C.verde, fontSize: 9.8, margin: [0, 8, 0, 6] }];
+      const nP = cl.itens.filter(x => x.p).length;
+      let np = 0;
+      for (const it of cl.itens) {
+        if (it.p) {
+          const rot = nP === 1 ? 'PARÁGRAFO ÚNICO: ' : `PARÁGRAFO ${ORD_M[np++]}: `;
+          bloco.push({ text: [{ text: rot, bold: true }, ...rico(it.p)], ...PAR });
+        } else if (it.li) {
+          it.li.forEach((t, j) => bloco.push({ text: [{ text: ROM[j] + '. ' }, ...rico(t)], alignment: 'justify', lineHeight: 1.2, margin: [16, 0, 0, 4] }));
+          bloco[bloco.length - 1].margin = [16, 0, 0, 7];
+        }
+      }
+      // título junto do primeiro parágrafo
+      content.push({ stack: bloco.slice(0, 2), unbreakable: true });
+      content.push(...bloco.slice(2));
+    });
+
+    content.push({ text: 'E, por estarem justas e contratadas, as Partes firmam o presente instrumento em 02 (duas) vias de igual teor, ou eletronicamente, para que produza seus efeitos legais.', ...PAR, margin: [0, 8, 0, 8] });
+    content.push({ text: `Parauapebas (PA), ${dataExt}.`, margin: [0, 0, 0, 0] });
+
+    /* assinaturas */
+    const assin = (parte, l1, l2, extra) => ({ stack: [
+      { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 215, y2: 0, lineWidth: 0.8, lineColor: C.suave }] },
+      { text: parte, bold: true, fontSize: 9, margin: [0, 4, 0, 1] },
+      { text: l1, fontSize: 8.6 }, { text: l2, fontSize: 8.6 }, ...(extra ? [{ text: extra, fontSize: 8.6 }] : [])
+    ], margin: [0, 44, 0, 0] });
+    content.push({ stack: [
+      { columns: [
+        assin('CONTRATANTE', ou(cte.razao, 30), ou(cte.repNome, 30)),
+        assin('CONTRATADA', 'OPUS SAÚDE ACESSÍVEL LTDA', ou(op.opus && op.opus.nome, 30))
+      ], columnGap: 30 },
+      { columns: [
+        assin('TESTEMUNHA 1', `Nome: ${L(30)}`, `CPF: ${L(20)}`),
+        assin('TESTEMUNHA 2', `Nome: ${L(30)}`, `CPF: ${L(20)}`)
+      ], columnGap: 30 }
+    ], unbreakable: true, margin: [0, 6, 0, 0] });
+
+    /* ANEXO I */
+    const tituloAnexo = t => ({ table: { widths: ['*'], body: [[{ text: t, bold: true, color: C.branco, fontSize: 10, margin: [6, 4, 6, 4] }]] }, layout: { ...U.semLinhas, fillColor: () => C.verde }, margin: [0, 0, 0, 8] });
+    const tabelaValores = (cab1, cab2, rows) => ({
+      table: { widths: ['*', 130], headerRows: 1, dontBreakRows: true, body: [
+        [U.th(cab1), U.th(cab2, 'right')],
+        ...rows.map(([a, b]) => [{ text: a, fontSize: 8.8 }, { text: b, fontSize: 8.8, alignment: 'right', bold: true }])
+      ] }, layout: U.zebra(), margin: [0, 2, 0, 10]
+    });
+    content.push({ text: '', pageBreak: 'before' });
+    content.push(tituloAnexo('ANEXO I: TABELA DE PREÇOS DOS PROCEDIMENTOS (MODALIDADE A)'));
+    content.push({ text: subst('Valores unitários por procedimento realizado, válidos a partir da assinatura do Contrato e reajustáveis na forma da {cl:reajuste}.'), ...PAR });
+    const rowsEx = exames.length ? exames.map(l => [l.nome, valorBR(l.preco)]) : [[L(40), L(10)], [L(40), L(10)], [L(40), L(10)]];
+    content.push(tabelaValores('Procedimento', 'Valor unitário (R$)', rowsEx));
+    if (docs.length) {
+      content.push({ text: 'Documentos de Saúde e Segurança do Trabalho previstos na proposta comercial, com valor por elaboração:', ...PAR });
+      content.push(tabelaValores('Documento', 'Valor (R$)', docs.map(l => [l.nome, valorBR(l.preco)])));
+    }
+    content.push({ text: [{ text: 'Procedimentos não listados neste Anexo serão realizados mediante orçamento prévio aprovado pela ', italics: true }, { text: 'CONTRATANTE', italics: true, bold: true }, { text: ' por escrito, inclusive por e-mail.', italics: true }], ...PAR });
+
+    /* ANEXO II: coordenação */
+    if (B) {
+      const coord = st.ocup.coord || {};
+      const it = { ...PDFDoc.COORD_PADRAO, ...(coord.itens || {}) };
+      const valor = Number(b.valor) || 0;
+      const visitas = parseInt(b.visitas, 10) || 0;
+      const horas = parseInt(b.inlocoHoras, 10) || 0;
+      content.push({ text: '', pageBreak: 'before' });
+      content.push(tituloAnexo('ANEXO II: COORDENAÇÃO MÉDICA DO PCMSO (MODALIDADE B)'));
+      const condB = [
+        ['Médico responsável pelo PCMSO', ou(b.medico, 40)],
+        ['Efetivo contratado', `até ${ou(b.efetivo, 6)} colaboradores ativos`],
+        ['Valor da mensalidade', valor ? { text: [{ text: `R$ ${valorBR(valor)}`, bold: true }, { text: ` (${reais(valor)}) por mês` }], fontSize: 8.8 } : `R$ ${L(12)} (${L(30)}) por mês`],
+        ['Colaborador excedente', Number(b.excedente) ? `R$ ${valorBR(b.excedente)} por colaborador acima do efetivo contratado, por mês` : `R$ ${L(8)} por colaborador acima do efetivo contratado, por mês`],
+        ['Visitas técnicas incluídas', visitas ? `${String(visitas).padStart(2, '0')} visita${visitas > 1 ? 's' : ''} por ${b.visitasPer || 'mês'}, em Parauapebas/PA` : `${L(4)} visita(s) por ${L(10)}, em Parauapebas/PA`],
+        ['Médico in loco', horas ? `${marca(false)} Não incluído   ${marca(true)} Incluído: ${horas} horas por ${b.inlocoPer || 'semana'}` : `${marca(true)} Não incluído   ${marca(false)} Incluído: ${L(4)} horas por ${L(8)}`],
+        ['Início da cobrança', `${dataBR(b.inicioCobranca)} (primeiro mês calculado de forma proporcional)`],
+        ['Exames ocupacionais', b.exames === 'incluidos'
+          ? `${marca(false)} Cobrados à parte, conforme Anexo I   ${marca(true)} Incluídos na mensalidade: ${ou(b.examesLista, 30)}`
+          : `${marca(true)} Cobrados à parte, conforme Anexo I   ${marca(false)} Incluídos na mensalidade`]
+      ];
+      if (tx(coord.obs)) condB.push(['Observação', tx(coord.obs)]);
+      content.push({ ...quadro('CONDIÇÕES COMERCIAIS', condB, 165), unbreakable: true });
+
+      const ativ = [
+        ['Elaboração do PCMSO com base no PGR', it.coordenacao || it.documentos],
+        ['Revisão do PCMSO por alteração do PGR', it.coordenacao || it.documentos],
+        ['Relatório Analítico anual do PCMSO', it.documentos],
+        ['Análise de resultados de exames e ASOs', it.coordenacao],
+        ['Acompanhamento de afastamentos, retornos e casos INSS', it.absenteismo || it.ocorrencias],
+        ['Orientação para emissão de CAT', it.ocorrencias],
+        ['Análise e homologação de atestados médicos', it.absenteismo],
+        [it.esocial ? 'Envio dos eventos S-2210, S-2220 e S-2240 ao eSocial' : 'Envio de eventos S-2220 ao eSocial', it.esocial],
+        ['Visitas técnicas aos locais de trabalho', visitas > 0],
+        ['Participação em reuniões de SST / CIPA', false],
+        [it.campanhas ? 'Palestra mensal de campanha de saúde' : 'Palestra ou campanha de saúde', it.campanhas],
+        ['Indicadores de saúde ocupacional (absenteísmo, perfil epidemiológico)', it.absenteismo]
+      ];
+      if (it.grupo) ativ.push(['Atendimento mensal e acompanhamento clínico do grupo de controle', true]);
+      if (it.documentos) ativ.push(['Elaboração do PGR (até 2 por mês) e dos programas PCA, PPR e Gerenciamento de Fadiga', true]);
+      const xc = on => ({ text: on ? 'X' : '', bold: true, alignment: 'center', fontSize: 9, color: C.verde });
+      content.push({
+        table: { widths: ['*', 92, 80], headerRows: 1, dontBreakRows: true, body: [
+          [U.th('Atividade'), U.th('Incluída na mensalidade', 'center'), U.th('Cobrada à parte', 'center')],
+          ...ativ.map(([t, on]) => [{ text: t, fontSize: 8.8 }, xc(!!on), xc(!on)])
+        ] }, layout: U.zebra(), margin: [0, 2, 0, 10]
+      });
+    }
+
+    /* ANEXO de contatos e dados para faturamento */
+    const f = st.fat || {};
+    content.push({ text: '', pageBreak: 'before' });
+    content.push(tituloAnexo(`${an.contatos.toUpperCase()}: CONTATOS OPERACIONAIS E DADOS PARA FATURAMENTO`));
+    const tab4 = (titulo4, rows) => ({
+      table: { widths: [100, 78, '*', 82], headerRows: 2, dontBreakRows: true, body: [
+        [{ text: titulo4, bold: true, color: C.branco, fontSize: 9, colSpan: 4 }, {}, {}, {}],
+        ['Setor', 'Responsável', 'E-mail', 'Telefone'].map(h => ({ text: h, bold: true, color: C.verde, fontSize: 8.4 })),
+        ...rows.map(r => r.map((c, j) => ({ text: c || ' ', fontSize: 8.3, bold: j === 0, margin: c ? 0 : [0, 4, 0, 4] })))
+      ] },
+      layout: { fillColor: (i) => i === 0 ? C.verde : (i === 1 ? C.claro : null), hLineColor: () => C.borda, vLineColor: () => C.borda, hLineWidth: () => 0.6, vLineWidth: () => 0.6, paddingTop: () => 4, paddingBottom: () => 4, paddingLeft: () => 5, paddingRight: () => 5 },
+      margin: [0, 2, 0, 12], unbreakable: true
+    });
+    content.push(tab4('CONTRATADA: OPUS SAÚDE ACESSÍVEL', [
+      ['Agendamento de exames', 'Recepção', 'atendimento.clinicaopussaude@gmail.com', '(94) 3346-1988'],
+      ['Liberação de exames / SIGMO', 'Setor de liberação', 'exames@clinicaopussaude.com.br', '(94) 98420-9322'],
+      ['Financeiro e faturamento', 'Financeiro', 'financeiro@clinicaopussaude.com.br\nfinanceiro2@clinicaopussaude.com.br\ncobranca@clinicaopussaude.com.br', '(94) 99934-4339'],
+      ['Comercial', 'Joandson Barros', 'comercial@clinicaopussaude.com.br', '(94) 99259-5071'],
+      ['Gerência', '', 'gerencia@clinicaopussaude.com.br', '(94) 98156-9886']
+    ]));
+    content.push(tab4('CONTRATANTE', [
+      ['Saúde e Segurança do Trabalho', '', '', ''],
+      ['Recursos Humanos / Agendamento', '', '', ''],
+      ['Compras (Pedido de Compra)', '', '', ''],
+      ['Contas a pagar / Faturamento', tx(f.responsavel), tx(f.email), tx(f.telefone)]
+    ]));
+    const fatOk = PDFDoc.fatStatus(st) === 'completo';
+    content.push({ stack: [
+      { table: { widths: [180, '*'], headerRows: 1, dontBreakRows: true, body: [
+        [{ text: 'DADOS PARA FATURAMENTO (NF E BOLETO): PREENCHIMENTO OBRIGATÓRIO', bold: true, color: C.branco, fontSize: 9, colSpan: 2 }, {}],
+        ...PDFDoc.FAT_CAMPOS.map(([id, rot]) => { const t = tx(f[id]); return [{ text: rot, bold: true, color: C.verde, fontSize: 8.6 }, t ? { text: t, fontSize: 8.8 } : { text: ' ', margin: [0, 5, 0, 5] }]; })
+      ] }, layout: { fillColor: (i, node, col) => i === 0 ? C.verde : (col === 0 ? C.claro : null), hLineColor: () => C.borda, vLineColor: () => C.borda, hLineWidth: () => 0.6, vLineWidth: () => 0.6, paddingTop: () => 4, paddingBottom: () => 4, paddingLeft: () => 6, paddingRight: () => 6 } },
+      { text: fatOk ? 'A Nota Fiscal e o boleto serão emitidos com os dados acima. Alterações devem ser comunicadas antes do faturamento.' : 'Caso estes dados não sejam informados, a Nota Fiscal e o boleto serão emitidos com a razão social e o CNPJ da CONTRATANTE qualificada neste Contrato.', bold: !fatOk, color: C.verde, fontSize: 8.6, margin: [0, 5, 0, 0] }
+    ], unbreakable: true });
+
+    const cliente = tx(cte.razao) || tx(st.cliente.nome);
+    return {
+      pageSize: 'A4', pageOrientation: 'portrait', pageMargins: [57, 92, 57, 100],
+      info: { title: `Contrato OPUS${cliente ? ' - ' + cliente : ''}`, author: 'OPUS Saúde Acessível', subject: 'Contrato de prestação de serviços de medicina do trabalho' },
+      background: () => has('timbrado') ? { image: 'timbrado', width: U.PAGE.w, height: U.PAGE.h } : null,
+      footer: U.rodape(`Contrato nº ${tx(op.numero) || L(10)}  |  OPUS Saúde Acessível  |  CNPJ: ${OPUS.cnpj}`),
+      defaultStyle: { font: 'Roboto', fontSize: 9.2, color: C.texto, lineHeight: 1.15 },
+      content, images
+    };
+  }
+
+  return { montar, padrao, extenso, reais, MEDICO_PADRAO };
+})();
 
 </script>
 <script>
@@ -3355,6 +3974,7 @@ const CRM = (() => {
     if (acao === 'recusada') return atualizar(id, { status: 'recusada', enviada_em: env, recusada_em: hoje() }, `Proposta ${r.numero} marcada como não aprovada.`);
     if (acao === 'ficha') return abrirFicha(id);
     if (acao === 'abrir') { irPara('proposta'); return X.abrir(id); }
+    if (acao === 'contrato') { irPara('proposta'); return Promise.resolve(X.abrir(id)).then(() => { if (X.estado().dbId === id && X.contrato) X.contrato(); }); }
   }
   function botoes(r, compacto = false) {
     const b = (acao, txt, cls = '') => `<button type="button" class="btn sm ${cls}" data-acao="${acao}" data-id="${esc(r.id)}">${txt}</button>`;
@@ -3362,6 +3982,7 @@ const CRM = (() => {
     if (r.status === 'rascunho') out.push(b('envio', 'Registrar envio', 'pri'));
     if (r.status === 'enviada') out.push(b('aguardando', 'Aguardando confirmação', 'warn'), b('aprovada', 'Aprovada', 'ok'));
     if (r.status === 'aguardando') out.push(b('aprovada', 'Aprovada', 'ok'), b('recusada', 'Não aprovada', 'ghost'));
+    if (r.status === 'aprovada' && r.tipo === 'ocupacional') out.push(b('contrato', 'Gerar contrato', 'ok'));
     out.push(b('ficha', 'Ficha', 'ghost'));
     if (compacto) out.push(b('abrir', 'Abrir', 'ghost'));
     return out.join('');
@@ -3637,7 +4258,7 @@ const CRM = (() => {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento local */ } }
   };
-  const KEY = { rasc: 'opus-propostas:rascunho', modelo: 'opus-pref:modelo-ocupacional' };
+  const KEY = { rasc: 'opus-propostas:rascunho', modelo: 'opus-pref:modelo-ocupacional', ctOpus: 'opus-pref:contrato-representante' };
   const brl = PDFDoc.brl;
   let SB = null, EU = null, ADMIN = false;   // cliente Supabase, usuário logado e se é administrador
 
@@ -3720,6 +4341,8 @@ const CRM = (() => {
       v: 1, id: 'p' + Date.now().toString(36) + uid().slice(0, 4), numero: gerarNumero(tipo), tipo, tipoManual: false,
       data: hojeISO(), criadoEm: Date.now(), solicitacao: '',
       cliente: { nome: '', telefone: '', cnpj: '', contato: '', email: '' },
+      fat: { razao: '', cnpj: '', ie: '', endereco: '', email: '', telefone: '', responsavel: '', centro: '' },
+      contrato: null,
       itens: [], leitura: null, valorFinal: null, validade: 30,
       mostrarValores: true, orientacoes: true, observacoes: '', pagamento: { descontoVista: 5, parcelas: 3 },
       ocup: {
@@ -3736,7 +4359,7 @@ const CRM = (() => {
   function migrar(s) {
     const b = novoEstado(s?.tipo || 'particular');
     if (!s || typeof s !== 'object') return b;
-    return { ...b, ...s, cliente: { ...b.cliente, ...(s.cliente || {}) }, pagamento: { ...b.pagamento, ...(s.pagamento || {}) },
+    return { ...b, ...s, cliente: { ...b.cliente, ...(s.cliente || {}) }, fat: { ...b.fat, ...(s.fat || {}) }, pagamento: { ...b.pagamento, ...(s.pagamento || {}) },
       ocup: { ...b.ocup, ...(s.ocup || {}), modelo: s.ocup ? (s.ocup.modelo || 'completa') : b.ocup.modelo, secoes: { ...b.ocup.secoes, ...((s.ocup || {}).secoes || {}) },
         coord: { ...b.ocup.coord, ...((s.ocup || {}).coord || {}), itens: { ...b.ocup.coord.itens, ...(((s.ocup || {}).coord || {}).itens || {}) } } }, itens: Array.isArray(s.itens) ? s.itens : [] };
   }
@@ -4138,9 +4761,21 @@ ${texto || '(sem texto; use as imagens)'}
     $('#op-qtd').value = state.ocup.mostrarQtd || 'auto';
     for (const el of $$('[data-sec]')) el.checked = !!state.ocup.secoes[el.dataset.sec];
     renderCoord();
+    renderFat();
     const vf = $('#valor-final');
     if (document.activeElement !== vf) vf.value = state.valorFinal === null || state.valorFinal === undefined ? '' : fmtValor(state.valorFinal);
     $('#bt-final-limpar').hidden = state.valorFinal === null || state.valorFinal === undefined;
+  }
+
+  /* ---------- dados para faturamento ---------- */
+  const FAT_ST = { vazio: ['Em branco: a empresa preenche', 'warn'], parcial: ['Incompletos', 'warn'], completo: ['Informados', 'ok'] };
+  function renderFat() {
+    for (const el of $$('[data-fat]')) if (document.activeElement !== el) el.value = state.fat[el.dataset.fat] || '';
+    renderFatSt();
+  }
+  function renderFatSt() {
+    const [t, cls] = FAT_ST[PDFDoc.fatStatus(state)];
+    const el = $('#fat-st'); el.textContent = t; el.className = 'pill ' + cls;
   }
 
   /* ---------- coordenação médica ---------- */
@@ -4465,6 +5100,117 @@ ${texto || '(sem texto; use as imagens)'}
     } catch (e) { console.error(e); toast('Erro ao montar o PDF.'); }
     finally { bt.disabled = false; }
   }
+  /* ---------- contrato de prestação de serviços ---------- */
+  let ctOp = null;
+  const ctGet = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+  const ctSet = (o, path, val) => { const ks = path.split('.'); const last = ks.pop(); const alvo = ks.reduce((a, k) => (a[k] = a[k] || {}), o); alvo[last] = val; };
+  function ctMontarOpcoes() {
+    const p = Contrato.padrao(state);
+    const s = state.contrato || {};
+    const op = { ...p, ...s, cte: { ...p.cte }, opus: { ...p.opus, ...LS.get(KEY.ctOpus, {}), ...(s.opus || {}) }, local: { ...p.local, ...(s.local || {}) }, b: { ...p.b, ...(s.b || {}) } };
+    // dados da contratante: o que foi digitado no contrato vale; o que ficou vazio vem do faturamento/cliente
+    for (const [k, v] of Object.entries(s.cte || {})) if (String(v || '').trim()) op.cte[k] = v;
+    if (!s.data) op.data = hojeISO();
+    if (!s.b || s.b.valor == null) op.b.valor = p.b.valor || coordPrecos().valor;
+    if (s.modB === undefined) op.modB = p.modB;
+    op.modA = p.modA;
+    return op;
+  }
+  function ctRender() {
+    const op = ctOp;
+    for (const el of $$('[data-ct]', $('#f-ct'))) {
+      const v = ctGet(op, el.dataset.ct);
+      if (el.type === 'checkbox') el.checked = !!v;
+      else if (el.dataset.tipo === 'valor') { if (document.activeElement !== el) el.value = fmtValor(v); }
+      else if (document.activeElement !== el) el.value = v == null ? '' : v;
+    }
+    for (const r of $$('input[name="ct-b"]')) r.checked = (r.value === '1') === !!op.modB;
+    $('#ct-b-cfg').hidden = !op.modB;
+    $('#ct-ex-lista').hidden = op.b.exames !== 'incluidos';
+    const co = state.ocup.coord || {};
+    $('#ct-b-hint').textContent = co.incluir
+      ? `Na proposta: coordenação incluída, ${brl(Number(co.valor) || 0)} por mês.`
+      : 'A proposta não tem coordenação médica. Se incluir, confira o valor mensal.';
+    const c = PDFDoc.calc(state);
+    const nEx = c.linhas.filter(l => l.g !== 'doc').length, nDoc = c.linhas.filter(l => l.g === 'doc').length;
+    $('#ct-base').textContent = `Baseado na proposta ${state.numero}${state.cliente.nome ? ' para ' + state.cliente.nome.trim() : ''}: ${nEx} ${nEx === 1 ? 'exame' : 'exames'}${nDoc ? ` e ${nDoc} ${nDoc === 1 ? 'documento' : 'documentos'}` : ''} no Anexo I.`;
+    const fs = PDFDoc.fatStatus(state);
+    const av = $('#ct-fat');
+    av.hidden = fs === 'completo';
+    av.textContent = fs === 'vazio'
+      ? 'Os dados para faturamento (NF e boleto) ainda não foram informados na proposta. O contrato sai com esses campos em branco no anexo de contatos e, sem eles, a NF e o boleto serão emitidos com o CNPJ da contratante.'
+      : 'Os dados para faturamento estão incompletos na proposta. Os campos que faltam saem em branco no anexo de contatos do contrato.';
+  }
+  function abrirContrato() {
+    if (state.tipo !== 'ocupacional') { toast('O contrato é gerado a partir de propostas ocupacionais.'); return; }
+    const c = PDFDoc.calc(state);
+    if (!c.linhas.some(l => l.g !== 'doc') && !(state.ocup.coord && state.ocup.coord.incluir)) { toast('A proposta ainda não tem exames nem coordenação médica.'); return; }
+    ctOp = ctMontarOpcoes();
+    ctRender();
+    $('#modal-contrato').hidden = false;
+    WordDoc.carregar().catch(() => {});
+    setTimeout(() => { const r = $('input[name="ct-b"]:checked') || $('input[name="ct-b"]'); r && r.focus(); }, 30);
+  }
+  function fecharContrato() { $('#modal-contrato').hidden = true; }
+  function nomeContrato(ext) {
+    const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
+    return `Contrato_OPUS_${slug(ctOp.cte.razao || state.cliente.nome) || 'Cliente'}_${ctOp.data || state.data}.${ext}`;
+  }
+  async function gerarContrato(formato) {
+    const op = ctOp;
+    if (op.modB && !(Number(op.b.valor) > 0)) { toast('Informe o valor da mensalidade da coordenação médica.'); $('[data-ct="b.valor"]').focus(); return; }
+    const bt = formato === 'docx' ? $('#ct-word') : $('#ct-pdf');
+    if (bt.disabled) return;
+    bt.disabled = true; bt.classList.add('carregando');
+    try {
+      state.contrato = JSON.parse(JSON.stringify(op));
+      LS.set(KEY.ctOpus, op.opus);
+      changed();
+      const imgs = {}; if (IMG.timbrado) imgs.timbrado = IMG.timbrado;
+      const dd = Contrato.montar(state, op, imgs);
+      const nome = nomeContrato(formato);
+      if (formato === 'docx') {
+        const blob = await WordDoc.gerar(dd);
+        baixarBlob(blob, nome);
+        toast('Contrato em Word baixado. Revise antes de enviar para assinatura.');
+      } else {
+        if (!window.pdfMake || !window.pdfMake.vfs) { toast('O gerador de PDF ainda está carregando. Tente de novo em instantes.'); return; }
+        if (CAP.dl) {
+          const blob = await new Promise((ok, fail) => { try { pdfMake.createPdf(dd).getBlob(ok); } catch (e) { fail(e); } });
+          try { await CAP.dl.save({ filename: nome, data: blob }); }
+          catch (e) { if (!(e && e.code === 'declined')) toast('Não foi possível baixar o PDF nesta tela.'); return; }
+        } else pdfMake.createPdf(dd).download(nome);
+        toast('Contrato em PDF baixado.');
+      }
+      if (!state.exemplo) salvar(true);
+    } catch (e) {
+      console.error(e);
+      toast(/carregar/.test(e && e.message || '') ? 'Não foi possível carregar o gerador de Word. Verifique a internet e tente de novo.' : 'Erro ao montar o contrato.', 4500);
+    } finally { bt.disabled = false; bt.classList.remove('carregando'); }
+  }
+  function ligarContrato() {
+    $('#bt-contrato').onclick = abrirContrato;
+    $('#ct-fechar').onclick = fecharContrato;
+    $('#ct-cancelar').onclick = fecharContrato;
+    $('#ct-word').onclick = () => gerarContrato('docx');
+    $('#ct-pdf').onclick = () => gerarContrato('pdf');
+    $('#f-ct').addEventListener('submit', e => e.preventDefault());
+    $('#modal-contrato').addEventListener('mousedown', e => { if (e.target.id === 'modal-contrato') fecharContrato(); });
+    const ler = el => {
+      if (el.type === 'checkbox') return el.checked;
+      if (el.dataset.tipo === 'valor') return parseValor(el.value);
+      return el.value;
+    };
+    $('#f-ct').addEventListener('input', e => {
+      const el = e.target;
+      if (el.name === 'ct-b') { ctOp.modB = el.value === '1'; if (ctOp.modB && !ctOp.b.valor) ctOp.b.valor = (state.ocup.coord && state.ocup.coord.valor) || coordPrecos().valor; ctRender(); return; }
+      if (!el.dataset.ct) return;
+      ctSet(ctOp, el.dataset.ct, ler(el));
+      if (el.dataset.ct === 'b.exames') ctRender();
+    });
+    $('#f-ct').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.tipo === 'valor') ctRender(); });
+  }
+
   async function copiarTexto() {
     const txt = state.tipo === 'particular' ? PDFDoc.textoParticular(state) : PDFDoc.textoOcupacional(state);
     try {
@@ -4641,6 +5387,15 @@ ${texto || '(sem texto; use as imagens)'}
     $('#op-qtd').onchange = e => { state.ocup.mostrarQtd = e.target.value; changed(); };
     for (const el of $$('[data-sec]')) el.onchange = () => { state.ocup.secoes[el.dataset.sec] = el.checked; $('#op-apres').placeholder = PDFDoc.apresentacaoPadrao(state); changed(); };
     $('#bt-apres-padrao').onclick = () => { state.ocup.apresentacao = ''; renderForm(); changed(); };
+    $('#fat').addEventListener('input', e => { const k = e.target.dataset.fat; if (!k) return; state.fat[k] = e.target.value; renderFatSt(); changed(); });
+    $('#bt-fat-empresa').onclick = () => {
+      const f = state.fat;
+      if (state.cliente.nome && !f.razao) f.razao = state.cliente.nome.trim();
+      if (state.cliente.cnpj && !f.cnpj) f.cnpj = state.cliente.cnpj.trim();
+      renderFat(); changed();
+      if (!state.cliente.nome && !state.cliente.cnpj) toast('Preencha a empresa e o CNPJ do cliente primeiro.');
+    };
+    $('#bt-fat-limpar').onclick = () => { for (const k of Object.keys(state.fat)) state.fat[k] = ''; renderFat(); changed(); };
     $('#co-on').onchange = e => {
       const co = state.ocup.coord;
       co.incluir = e.target.checked;
@@ -4739,6 +5494,7 @@ ${texto || '(sem texto; use as imagens)'}
       toast('Nova proposta em branco.');
     };
     $('#bt-pdf').onclick = baixarPDF;
+    ligarContrato();
     $('#bt-word').onclick = baixarWord;
     const preparaWord = () => { WordDoc.carregar().catch(() => {}); };
     $('#bt-word').addEventListener('pointerenter', preparaWord, { once: true });
@@ -4751,7 +5507,7 @@ ${texto || '(sem texto; use as imagens)'}
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') atualizarCatalogoSeAntigo(); });
     $('#veu').onclick = fecharGaveta;
     for (const b of $$('[data-fechar]')) b.onclick = fecharGaveta;
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal-copia').hidden) $('#modal-copia').hidden = true; else if (gavetaAberta) fecharGaveta(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal-contrato').hidden) fecharContrato(); else if (!$('#modal-copia').hidden) $('#modal-copia').hidden = true; else if (gavetaAberta) fecharGaveta(); } });
 
     const gs = $('#pr-g'), ng = $('#ni-g');
     gs.innerHTML = '<option value="">Todos os grupos</option>' + Object.entries(GRUPOS).map(([k, v]) => `<option value="${k}">${esc(v.nome)}</option>`).join('');
@@ -4834,7 +5590,7 @@ Obrigada!`;
     agendarPreview(50);
     CRM.iniciar({
       sb: SB, eu: EU, admin: ADMIN, toast, esc, brl, norm: Leitor.norm,
-      estado: () => state, abrir: abrirSalva, nova: () => $('#bt-nova').click(),
+      estado: () => state, abrir: abrirSalva, nova: () => $('#bt-nova').click(), contrato: abrirContrato,
       abrirGaveta, fecharGaveta,
       aoExcluir: id => { if (state.dbId === id) { state.dbId = null; LS.set(KEY.rasc, state); } }
     });
